@@ -9144,10 +9144,12 @@ const FL0=[
   {id:"r51",n:"진료실",t:"ward",x:0,y:0,w:4,h:3,c:"#cfe8d8"},{id:"r52",n:"처치실",t:"ward",x:4,y:0,w:4,h:3,c:"#c4e0e8"},{id:"r53",n:"의료 자료실",t:"archive",x:8,y:0,w:4,h:3,c:"#d8ceb0"},{id:"r54",n:"복도",t:"hall",x:0,y:3,w:12,h:1,c:"#e4e4e4"}]},
  {id:"f4",lb:"3F",n:"현장대응국",ds:"대응 지휘실과 장비 보관실이 있는 층입니다.",dp:["현장대응국"],rooms:[
   {id:"r41",n:"대응 지휘실",t:"office",x:0,y:0,w:5,h:3,c:"#e0c9b0"},{id:"r42",n:"장비 보관실",t:"archive",x:5,y:0,w:4,h:3,c:"#d8ceb0"},{id:"r43",n:"훈련 구역",t:"hall",x:9,y:0,w:3,h:3,c:"#c9d9b8"},{id:"r44",n:"복도",t:"hall",x:0,y:3,w:12,h:1,c:"#e4e4e4"}]},
- {id:"f3",lb:"2F",n:"작전부",ds:"작전 상황실과 회의실이 있는 층입니다.",dp:["작전부"],rooms:[
+ {id:"f3",lb:"2F",n:"작전부",ds:"작전 상황실과 회의실, 직원 카페가 있는 층입니다.",dp:["작전부"],rooms:[
   {id:"r31",n:"작전 상황실",t:"office",x:0,y:0,w:6,h:3,c:"#b9c7e0"},{id:"r32",n:"회의실",t:"office",x:6,y:0,w:3,h:3,c:"#d6d0e8"},{id:"r33",n:"자료실",t:"archive",x:9,y:0,w:3,h:3,c:"#d8ceb0"},{id:"r34",n:"복도",t:"hall",x:0,y:3,w:12,h:1,c:"#e4e4e4"}]},
  {id:"f2",lb:"1F",n:"로비·민원실",ds:"정문 로비와 민원 접수, 휴게 라운지가 있는 층입니다.",dp:[],rooms:[
-  {id:"r21",n:"로비",t:"lobby",x:0,y:0,w:6,h:3,c:"#e8dcc0"},{id:"r22",n:"민원 접수",t:"office",x:6,y:0,w:3,h:3,c:"#d6d0e8"},{id:"r23",n:"휴게 라운지",t:"lounge",x:9,y:0,w:3,h:3,c:"#f0d8c0"},{id:"r24",n:"엘리베이터 홀",t:"hall",x:0,y:3,w:12,h:1,c:"#e4e4e4"}]}
+  {id:"r21",n:"로비",t:"lobby",x:0,y:0,w:6,h:3,c:"#e8dcc0"},{id:"r22",n:"민원 접수",t:"office",x:6,y:0,w:3,h:3,c:"#d6d0e8"},{id:"r23",n:"휴게 라운지",t:"lounge",x:9,y:0,w:3,h:3,c:"#f0d8c0"},{id:"r24",n:"엘리베이터 홀",t:"hall",x:0,y:3,w:12,h:1,c:"#e4e4e4"}]},
+ {id:"fb1",lb:"B1",n:"지하 · 장비 관리실",ds:"장비 관리실이 있는 지하층입니다.",dp:[],rooms:[
+  {id:"rb1",n:"장비 관리실",t:"archive",x:0,y:0,w:6,h:3,c:"#d8ceb0"},{id:"rb2",n:"복도",t:"hall",x:0,y:3,w:12,h:1,c:"#e4e4e4"}]}
 ];
 function X(){
  if(typeof D!=="object"||!D)return {bgm:{tracks:[],map:{}},img:{},floors:FL0,theme:{}};
@@ -9155,6 +9157,8 @@ function X(){
  if(!x.bgm||typeof x.bgm!=="object")x.bgm={tracks:[],map:{},ulock:0};
  if(!Array.isArray(x.bgm.tracks))x.bgm.tracks=[];if(!x.bgm.map)x.bgm.map={};
  if(!x.img)x.img={};if(!Array.isArray(x.floors))x.floors=JSON.parse(JSON.stringify(FL0));if(!x.theme)x.theme={};
+ if(!x.floors.some(f=>f.id==="fb1"))x.floors.push(JSON.parse(JSON.stringify(FL0[FL0.length-1])));
+ if(!Array.isArray(x.fonts))x.fonts=[];if(!x.sfx)x.sfx={};if(!Array.isArray(x.log))x.log=[];
  return x}
 function PU(){if(typeof P!=="object"||!P)return {};if(!P.x112||typeof P.x112!=="object")P.x112={};return P.x112}
 const save=()=>{try{sv()}catch(e){}};
@@ -9241,7 +9245,7 @@ const MAPS={
  for(let x=15;x<=17;x++)for(let y=7;y<=9;y++)set(x,y,"W");
  [[2,6],[17,5],[2,9],[6,9]].forEach(p=>set(p[0],p[1],"P"));
  MAPS.fest=a.map(r=>r.join(""))})();
-const BLK="#TPBSCEHKLW",WALK=".,DGZ";
+const BLK="#TPBSCEHKLWN",WALK=".,DGZ";
 function drawTile(g,ch,x,y){
  const X0=x*T,Y0=y*T,R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(X0+a,Y0+b,w,h)};
  const floor=()=>{R(0,0,T,T,(x+y)%2?"#d8c9a6":"#d2c29e");R(0,T-2,T,2,"#c4b48e");R(T-2,0,2,T,"#c4b48e")};
@@ -9261,6 +9265,7 @@ function drawTile(g,ch,x,y){
   case"L":R(0,0,T,T,"#d9c79a");R(22,14,4,34,"#5a4630");g.fillStyle="rgba(255,120,60,.25)";g.beginPath();g.arc(X0+24,Y0+14,16,0,6.3);g.fill();g.fillStyle="#e0412f";g.beginPath();g.ellipse(X0+24,Y0+14,9,12,0,0,6.3);g.fill();R(21,0,6,4,"#5a4630");break;
   case"W":R(0,0,T,T,"#5da9e9");R(6,12,14,3,"#8fc5f2");R(24,30,16,3,"#8fc5f2");break;
   case"Z":R(0,0,T,T,"#8d6e63");R(0,T-3,T,3,"#6d4c41");R(T-3,0,3,T,"#6d4c41");break;
+  case"N":R(0,0,T,T,"#55607a");R(0,0,T,12,"#6f7b97");R(12,6,24,34,"#f7f1df");R(15,12,18,2,"#8a7a55");R(15,18,18,2,"#8a7a55");R(15,24,14,2,"#8a7a55");R(22,3,4,6,"#c0392b");break;
   default:floor()}}
 function bfs(W_,sx,sy,tx,ty){
  const w=W_.w,h=W_.h,g=W_.g;if(sx===tx&&sy===ty)return[];
@@ -9332,11 +9337,12 @@ function mapView(){
  const fl=X().floors;
  return nav()+`<h3>🏢 NSMA 청사 안내</h3><div class="mu">층을 누르면 엘리베이터로 이동합니다. 층에서는 구조도를 볼 수 있고, 방을 누르면 픽셀 맵으로 들어갑니다.</div>`+
   fl.map(f=>`<button class="cl fl112" onclick="X112.goFloor('${f.id}')"><b>${E(f.lb)}</b> · ${E(f.n)}<div class="mu">${E(f.ds||"")}</div></button>`).join("")||'<div class="card mu">등록된 층이 없습니다.</div>'}
+function planSVG(f,click){const CW=60;return `<svg viewBox="0 0 ${12*CW} ${5*CW}" class="plan112"><rect x="0" y="0" width="${12*CW}" height="${5*CW}" fill="var(--card)" stroke="#667085" stroke-width="3" rx="6"/>`+
+  f.rooms.map(r=>`<g ${click?`style="cursor:pointer" onclick="X112.goRoom('${r.id}')"`:""}><rect x="${r.x*CW+3}" y="${r.y*CW+3}" width="${r.w*CW-6}" height="${r.h*CW-6}" fill="${E(r.c||"#ddd")}" stroke="#334" stroke-width="2" rx="4"/><text x="${r.x*CW+r.w*CW/2}" y="${r.y*CW+r.h*CW/2}" text-anchor="middle" font-size="${r.w*CW<150?15:19}" font-weight="700" fill="#223">${E(r.n)}</text><text x="${r.x*CW+r.w*CW/2}" y="${r.y*CW+r.h*CW/2+20}" text-anchor="middle" font-size="12" fill="#445">${click?"눌러서 들어가기":""}</text></g>`).join("")+
+  `<g><rect x="${5*CW}" y="${4*CW+8}" width="${2*CW}" height="${CW-14}" fill="#9aa4b2" stroke="#334" stroke-width="2" rx="4"/><text x="${6*CW}" y="${4.5*CW+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#223">🛗 엘리베이터</text></g></svg>`}
 function floorView(){
  const f=flOf(ST.fl);if(!f)return mapView();
- const CW=60,svg=`<svg viewBox="0 0 ${12*CW} ${5*CW}" class="plan112"><rect x="0" y="0" width="${12*CW}" height="${5*CW}" fill="var(--card)" stroke="#667085" stroke-width="3" rx="6"/>`+
-  f.rooms.map(r=>`<g style="cursor:pointer" onclick="X112.goRoom('${r.id}')"><rect x="${r.x*CW+3}" y="${r.y*CW+3}" width="${r.w*CW-6}" height="${r.h*CW-6}" fill="${E(r.c||"#ddd")}" stroke="#334" stroke-width="2" rx="4"/><text x="${r.x*CW+r.w*CW/2}" y="${r.y*CW+r.h*CW/2}" text-anchor="middle" font-size="${r.w*CW<150?15:19}" font-weight="700" fill="#223">${E(r.n)}</text><text x="${r.x*CW+r.w*CW/2}" y="${r.y*CW+r.h*CW/2+20}" text-anchor="middle" font-size="12" fill="#445">눌러서 들어가기</text></g>`).join("")+
-  `<g><rect x="${5*CW}" y="${4*CW+8}" width="${2*CW}" height="${CW-14}" fill="#9aa4b2" stroke="#334" stroke-width="2" rx="4"/><text x="${6*CW}" y="${4.5*CW+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#223">🛗 엘리베이터</text></g></svg>`;
+ const svg=planSVG(f,true);
  return nav()+`<h3>🛗 ${E(f.lb)} · ${E(f.n)}</h3><div class="mu">${E(f.ds||"")}</div><div class="card" style="padding:6px">${svg}</div><div class="x112row">${f.rooms.map(r=>`<button onclick="X112.goRoom('${r.id}')">${E(r.n)}</button>`).join("")}</div>`}
 function roomView(){
  const f=flOf(ST.fl),r=rmOf(f,ST.rm);if(!r)return floorView();
@@ -9378,7 +9384,7 @@ function meView(){
 function pxListView(){
  if(!isA())return nav()+'<div class="card">관리자만 볼 수 있습니다.</div>';
  const cs=D.chars.filter(c=>true);
- if(PXE&&PXE.t!=="me"){const c=D.chars.find(x=>x.id===PXE.t);return nav()+`<h3>🎭 ${E(c?c.n:"")} 픽셀 모습</h3><div class="card">${pxEditor()}</div><div class="x112row"><button onclick="X112.pxClose()">← 요원 목록</button></div>`}
+ if(PXE&&PXE.t!=="me"){const c=D.chars.find(x=>x.id===PXE.t);return nav()+`<h3>🎭 ${E(c?c.n:"")} 픽셀 모습</h3><div class="card">${pxEditor()}</div>${c?wzHTML(c):""}<div class="x112row"><button onclick="X112.pxClose()">← 요원 목록</button></div>`}
  return nav()+`<h3>🎭 요원 픽셀 모습</h3><div class="mu">모양을 따로 정하지 않은 요원은 이름에 따라 자동으로 정해진 모습으로 나옵니다.</div><div class="grid">${cs.map(c=>`<button onclick="X112.pxEdit('${c.id}')" style="text-align:center"><img src="${spURL(spec(c),5)}" style="image-rendering:pixelated;width:64px;height:88px"><div><b>${E(c.n)}</b></div><div class="mu" style="font-size:11px">${c.px?"직접 설정":"자동"}</div></button>`).join("")}</div>`}
 
 /* ---------- 사원증 ---------- */
@@ -9402,7 +9408,7 @@ function cardsHTML(){
   return `<div class="card"><div style="display:flex;align-items:center;gap:6px"><h3 style="margin:0;flex:1">${E(d)} <span class="mu">(${L.length}명)</span></h3><button onclick="X112.slide('${id}',-1)">◀</button><button onclick="X112.slide('${id}',1)">▶</button></div><div class="cs112" id="${id}">${L.map(c=>cardHTML(c,col)).join("")}</div><div class="mu" style="text-align:center">옆으로 밀어서 넘겨 보세요</div></div>`}).join("");
  return secs||'<div class="card mu">등록된 요원이 없습니다.</div>'}
 function openModal(h){let m=document.getElementById("md112");if(!m){m=document.createElement("div");m.id="md112";document.body.appendChild(m)}m.className="md112";m.innerHTML='<div class="box">'+h+"</div>";m.onclick=e=>{if(e.target===m)closeModal()}}
-function closeModal(){const m=document.getElementById("md112");if(m)m.remove()}
+function closeModal(){ST.mod=null;const m=document.getElementById("md112");if(m)m.remove()}
 function resizeImg(file,mw,mh,cover,cb){
  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
   let cw,ch,sx=0,sy=0,sw_=im.width,sh=im.height;
@@ -9445,29 +9451,33 @@ function trackSel(cur,fn,onlyUser,withOff){const tr=X().bgm.tracks.filter(t=>!on
 
 /* ---------- 화면 설정 ---------- */
 const FONTS=[["","기본(시스템)"],["Noto Sans KR","Noto Sans KR"],["Noto Serif KR","Noto Serif KR (명조)"],["Nanum Gothic","나눔고딕"],["Nanum Myeongjo","나눔명조"],["Gowun Dodum","고운돋움"],["Gowun Batang","고운바탕"],["Do Hyeon","도현"],["Jua","주아"],["Gaegu","개구"],["Hi Melody","하이멜로디"],["Nanum Pen Script","나눔 손글씨 펜"],["IBM Plex Sans KR","IBM Plex Sans KR"],["Black Han Sans","검은고딕"],["MyFont","직접 올린 폰트 (MyFont)"]];
+const SKINS=[["","공공기관 포털 (기본)"],["folder","낡은 서류철"],["note","수사 노트"],["term","터미널 (검은 바탕 초록 글씨)"]];
+function fontList(){return FONTS.concat((X().fonts||[]).map(f=>[f.n,f.n+" (직접 올림)"]))}
 function themeNow(){const a=X().theme||{},u=LS("nsma112t",{});return +a.ulock?Object.assign({},a):Object.assign({},a,u)}
 function applyTheme(){
  const t=themeNow();let css="";
+ (X().fonts||[]).forEach(f=>{const n=String(f.n).replace(/"/g,""),u=String(f.url).replace(/"/g,""),ext=u.split("?")[0].split(".").pop().toLowerCase(),fm={woff2:"woff2",woff:"woff",ttf:"truetype",otf:"opentype"}[ext];css+=`@font-face{font-family:"${n}";src:url("${u}")${fm?` format("${fm}")`:""};font-display:swap}`});
  if(t.font){css+=`body,button,input,select,textarea{font-family:"${t.font}","Pretendard","Noto Sans KR",system-ui,sans-serif !important}`;
-  if(t.font!=="MyFont"){let l=document.getElementById("thf112");if(!l){l=document.createElement("link");l.id="thf112";l.rel="stylesheet";document.head.appendChild(l)}const u="https://fonts.googleapis.com/css2?family="+encodeURIComponent(t.font).replace(/%20/g,"+")+"&display=swap";if(l.getAttribute("href")!==u)l.setAttribute("href",u)}}
+  if(t.font!=="MyFont"&&!(X().fonts||[]).some(f=>f.n===t.font)){let l=document.getElementById("thf112");if(!l){l=document.createElement("link");l.id="thf112";l.rel="stylesheet";document.head.appendChild(l)}const u="https://fonts.googleapis.com/css2?family="+encodeURIComponent(t.font).replace(/%20/g,"+")+"&display=swap";if(l.getAttribute("href")!==u)l.setAttribute("href",u)}}
  if(t.ac)css+=`:root{--ac:${t.ac} !important}.pri{background:${t.ac} !important;border-color:${t.ac} !important}`;
  if(t.fs&&+t.fs!==100)css+=`body{font-size:${Math.round(15*t.fs/100*10)/10}px !important}`;
  if(t.rd!=null&&t.rd!=="")css+=`.card,.panel,button,input,select,textarea{border-radius:${+t.rd}px !important}`;
  if(t.mw)css+=`main{max-width:${+t.mw}px !important}`;
  if(+t.noanim)css+=`*,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}`;
+ if(document.body){if(t.sk)document.body.setAttribute("data-sk",t.sk);else document.body.removeAttribute("data-sk")}
  let s=document.getElementById("th112");if(!s){s=document.createElement("style");s.id="th112";document.head.appendChild(s)}if(s.textContent!==css)s.textContent=css}
 
 /* ---------- 플로팅 바·패널 ---------- */
 function ensureBar(){
  const h=document.querySelector("header");if(!h||h.querySelector("#hb112"))return;
- const b=document.createElement("span");b.id="hb112";b.innerHTML='<button title="배경 음악" onclick="X112.panel(\'bgm\')">🎵</button><button title="화면 설정" onclick="X112.panel(\'theme\')">🎨</button>';h.appendChild(b)}
+ const b=document.createElement("span");b.id="hb112";b.innerHTML='<button title="배경 음악" onclick="X112.panel(\'bgm\')">🎵</button><button title="화면 설정" onclick="X112.panel(\'theme\')">🎨</button><button title="업데이트 내역" onclick="go(\'x112log\')">📋<span class="dot112"></span></button>';h.appendChild(b)}
 function panelHTML(kind){
  const x=X(),u=ul(),A=isA();
  if(kind==="bgm"){
   const tr=x.bgm.tracks.filter(t=>t.u!==0),cur=resolveTrack();
   let h=`<h3>🎵 배경 음악</h3><div class="mu">지금 재생: <b>${cur?E(cur.n||cur.url):"없음"}</b> (${E((CTX.find(c=>c[0]===ctxNow())||[0,""])[1])})</div>
   <label class="mu">음량 ${Math.round(volNow()*100)}%</label><input type="range" min="0" max="100" value="${Math.round(volNow()*100)}" oninput="X112.vol(this.value)">
-  <label><input type="checkbox" style="width:auto" ${u.mute?"checked":""} onchange="X112.mute(this.checked)"> 음악 끄기</label>`;
+  <label><input type="checkbox" style="width:auto" ${u.mute?"checked":""} onchange="X112.mute(this.checked)"> 음악 끄기</label> <label><input type="checkbox" style="width:auto" ${u.nosfx?"checked":""} onchange="X112.nosfx(this.checked)"> 효과음 끄기</label>`;
   if(!x.bgm.tracks.length)h+='<div class="mu" style="margin-top:8px">아직 등록된 음악이 없습니다.</div>';
   else if(+x.bgm.ulock)h+='<div class="mu" style="margin-top:8px">이 게임은 장면별 음악이 고정되어 있습니다.</div>';
   else if(!tr.length)h+='<div class="mu" style="margin-top:8px">고를 수 있는 곡이 없습니다.</div>';
@@ -9477,7 +9487,8 @@ function panelHTML(kind){
   return h+(A?'<div class="x112row"><button onclick="X112.panel(null);go(\'x112adm\')">🛠 음악 등록·장면 지정</button></div>':"")+'<div class="x112row"><button onclick="X112.panel(null)">닫기</button></div>'}
  const t=themeNow(),lock=!A&&+(x.theme||{}).ulock;
  return `<h3>🎨 화면 설정</h3><div class="mu">${A?"관리자: 여기서 바꾸면 이 기기에 적용됩니다. 모두에게 적용할 기본값은 ‘112 관리’에서 정합니다.":lock?"관리자가 화면 설정을 고정해 두었습니다.":"내 기기에서만 적용됩니다."}</div>
- <fieldset ${lock?"disabled":""} style="border:0;padding:0"><label class="mu">글씨체</label><select onchange="X112.th('font',this.value)">${FONTS.map(f=>`<option value="${E(f[0])}" ${(t.font||"")===f[0]?"selected":""}>${E(f[1])}</option>`).join("")}</select>
+ <fieldset ${lock?"disabled":""} style="border:0;padding:0"><label class="mu">글씨체</label><select onchange="X112.th('font',this.value)">${fontList().map(f=>`<option value="${E(f[0])}" ${(t.font||"")===f[0]?"selected":""}>${E(f[1])}</option>`).join("")}</select>
+ <label class="mu">화면 스킨</label><select onchange="X112.th('sk',this.value)">${SKINS.map(o=>`<option value="${o[0]}" ${(t.sk||"")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  <label class="mu">글자 크기 ${t.fs||100}%</label><input type="range" min="80" max="140" step="5" value="${t.fs||100}" onchange="X112.th('fs',this.value)">
  <label class="mu">강조 색</label><input type="color" value="${E(t.ac||"#1f4e8c")}" onchange="X112.th('ac',this.value)">
  <label class="mu">모서리 둥글기 ${t.rd==null||t.rd===""?"기본":t.rd+"px"}</label><input type="range" min="0" max="24" value="${t.rd==null||t.rd===""?8:t.rd}" onchange="X112.th('rd',this.value)">
@@ -9506,14 +9517,20 @@ function admView(){
  h+=`<div class="card"><h3>🖼 그림 넣기</h3><div class="mu">사진을 올리면 자동으로 줄여서 저장합니다. 용량이 걱정되면 GitHub에 올린 그림의 경로(예: img/main.png)를 주소칸에 넣으세요. 출근 전/근무/퇴근 후를 비워 두면 ‘공통’ 그림이 나옵니다.</div>
  ${IM.map(o=>`<div class="card" style="margin:6px 0"><b>${o[1]}</b> ${x.img[o[0]]?`<div><img src="${E(x.img[o[0]])}" style="max-width:100%;max-height:120px;border-radius:8px"></div>`:'<span class="mu">(없음)</span>'}<div class="x112row"><input type="file" accept="image/*" style="width:auto" onchange="X112.imgUp('${o[0]}',this)"> <input placeholder="그림 주소(경로)" style="flex:1" onchange="X112.imgUrl('${o[0]}',this.value)"> ${x.img[o[0]]?`<button onclick="X112.imgUrl('${o[0]}','')">삭제</button>`:""}</div></div>`).join("")}</div>`;
  h+=`<div class="card"><h3>🎨 모두에게 적용할 기본 화면</h3><div class="mu">글씨체·글자 크기·강조 색·모서리·너비·애니메이션의 기본값입니다. ‘유저 변경 막기’를 켜면 모두 같은 화면으로 고정됩니다.</div>
- <label class="mu">글씨체</label><select onchange="X112.thD('font',this.value)">${FONTS.map(f=>`<option value="${E(f[0])}" ${(th.font||"")===f[0]?"selected":""}>${E(f[1])}</option>`).join("")}</select>
+ <label class="mu">글씨체</label><select onchange="X112.thD('font',this.value)">${fontList().map(f=>`<option value="${E(f[0])}" ${(th.font||"")===f[0]?"selected":""}>${E(f[1])}</option>`).join("")}</select>
+ <label class="mu">화면 스킨</label><select onchange="X112.thD('sk',this.value)">${SKINS.map(o=>`<option value="${o[0]}" ${(th.sk||"")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  <label class="mu">글자 크기 ${th.fs||100}%</label><input type="range" min="80" max="140" step="5" value="${th.fs||100}" onchange="X112.thD('fs',this.value)">
  <label class="mu">강조 색</label><input type="color" value="${E(th.ac||"#1f4e8c")}" onchange="X112.thD('ac',this.value)">
  <label class="mu">화면 너비</label><select onchange="X112.thD('mw',this.value)">${[["","기본"],["620","좁게"],["900","넓게"],["1200","아주 넓게"],["1560","최대"]].map(o=>`<option value="${o[0]}" ${String(th.mw||"")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  <label><input type="checkbox" style="width:auto" ${+th.noanim?"checked":""} onchange="X112.thD('noanim',this.checked?1:0)"> 애니메이션 줄이기 (기본)</label><br>
  <label><input type="checkbox" style="width:auto" ${+th.ulock?"checked":""} onchange="X112.thD('ulock',this.checked?1:0)"> 유저가 화면 설정을 바꾸지 못하게 고정</label></div>`;
+ h+=`<div class="card"><h3>🔤 내 폰트 · 🔔 효과음 파일</h3><div class="mu">폰트 파일(woff2·ttf·otf)을 GitHub 저장소에 올린 뒤 이름과 경로(예: fonts/my.woff2)를 등록하면 글씨체 목록에 나타납니다.</div>
+ <input id="fnN" placeholder="폰트 이름 (예: 서령체)"><input id="fnU" placeholder="파일 경로 (예: fonts/seoryeong.woff2)"><button class="pri" onclick="X112.fontAdd()">폰트 추가</button>
+ ${(x.fonts||[]).map((f,i)=>`<div class="x112row"><b style="font-family:'${E(f.n)}'">${E(f.n)}</b><span class="mu">${E(f.url)}</span><button onclick="X112.fontDel(${i})">삭제</button></div>`).join("")}
+ <h4 style="margin:10px 0 4px">효과음 파일 (비우면 기본 소리)</h4>
+ ${[["btn","엘리베이터 버튼 소리"],["ding","엘리베이터 도착 소리"]].map(o=>`<div class="x112row"><span style="width:140px;font-size:13px">${o[1]}</span><input style="flex:1" value="${E((x.sfx||{})[o[0]]||"")}" placeholder="예: sfx/button.mp3" onchange="X112.sfxSet('${o[0]}',this.value)"><button onclick="X112.sfxTest('${o[0]}')">▶</button></div>`).join("")}</div>`;
  h+=`<div class="card"><h3>🏢 청사 층·방</h3><div class="mu">방의 위치는 12×4칸 구조도 위의 칸 좌표입니다 (x 0~11, y 0~3, 가로·세로 칸 수). 방 종류에 따라 픽셀 맵 모양이 정해집니다.</div>
- ${x.floors.map((f,fi)=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:70px" value="${E(f.lb)}" onchange="X112.flSet(${fi},'lb',this.value)"><input style="flex:1" value="${E(f.n)}" onchange="X112.flSet(${fi},'n',this.value)"><button onclick="X112.flMove(${fi},-1)">▲</button><button onclick="X112.flMove(${fi},1)">▼</button><button onclick="X112.flDel(${fi})">층 삭제</button></div>
+ ${x.floors.map((f,fi)=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:70px" value="${E(f.lb)}" onchange="X112.flSet(${fi},'lb',this.value)"><input style="flex:1" value="${E(f.n)}" onchange="X112.flSet(${fi},'n',this.value)"><select style="width:auto" title="지도 모양" onchange="X112.flSet(${fi},'sc',this.value)">${TPLN.map(o=>`<option value="${o[0]}" ${tplOf(f)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><button onclick="X112.flMove(${fi},-1)">▲</button><button onclick="X112.flMove(${fi},1)">▼</button><button onclick="X112.flDel(${fi})">층 삭제</button></div>
  <input value="${E(f.ds||"")}" placeholder="층 설명" onchange="X112.flSet(${fi},'ds',this.value)"><input value="${E((f.dp||[]).join(", "))}" placeholder="이 층에서 일하는 부서 (쉼표로 구분)" onchange="X112.flSet(${fi},'dp',this.value)">
  ${f.rooms.map((r,ri)=>`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><input style="flex:1;min-width:110px" value="${E(r.n)}" onchange="X112.rmSet(${fi},${ri},'n',this.value)"><select style="width:auto" onchange="X112.rmSet(${fi},${ri},'t',this.value)">${[["office","사무실"],["lobby","로비"],["ward","병동·진료실"],["hall","복도·엘리베이터 홀"],["lounge","휴게실"],["archive","자료실·보관실"]].map(o=>`<option value="${o[0]}" ${r.t===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  ${["x","y","w","h"].map(k=>`<input type="number" style="width:54px" title="${k}" value="${r[k]}" onchange="X112.rmSet(${fi},${ri},'${k}',this.value)">`).join("")}<input type="color" style="width:44px;padding:2px" value="${E(r.c||"#dddddd")}" onchange="X112.rmSet(${fi},${ri},'c',this.value)"><button onclick="X112.rmDel(${fi},${ri})">✕</button></div>`).join("")}
@@ -9587,8 +9604,9 @@ B.home=function(){
  const x=X(),ph=P.phase,im=x.img[ph]||x.img.home;
  let top="";
  if(im)top+=`<div class="x112ban"><img src="${E(im)}" alt=""></div>`;
+ try{top+=mainWorldHTML()}catch(e){console.error("mwh",e)}
  const A=isA();
- top+=`<div class="x112row x112quick"><button onclick="go('x112map')">🏢 청사 안내</button>${(A||!isW())?'<button onclick="go(\'x112dorm\')">🏠 사택</button>':""}<button onclick="go('grow')">🪪 사원증</button><button onclick="go('x112me')">🎭 내 캐릭터</button>${A?'<button onclick="go(\'x112adm\')">🛠 112 관리</button>':""}</div>`;
+ top+=`<div class="x112row x112quick"><button onclick="go('x112map')">🏢 청사 안내</button>${(A||!isW())?'<button onclick="go(\'x112dorm\')">🏠 사택</button>':""}<button onclick="go('x112log')">📋 업데이트</button><button onclick="go('grow')">🪪 사원증</button><button onclick="go('x112me')">🎭 내 캐릭터</button>${A?'<button onclick="go(\'x112adm\')">🛠 112 관리</button>':""}</div>`;
  return top+h};
 
 if(typeof mpMini==="function"){const _mm=mpMini;mpMini=function(){let h=_mm.apply(this,arguments);const im=X().img.map;return im&&h?h.replace(/background:radial-gradient[^;"]*?#bcdcf0\)/,"background:url('"+String(im).replace(/'/g,"%27")+"') center/cover"):h}}
@@ -9622,7 +9640,265 @@ W.X112.fsAll=function(v){ST.fsAll=!!v;ren()};
 const _rn=render;
 render=function(){
  ST.fsR=0;_rn.apply(this,arguments);
- try{ensureBar();applyTheme();fsFilterDOM();mountAll();bgmTick();if(ST.pn==="bgm")showPanel("bgm");italicize(document.body)}catch(e){console.error("112",e)}};
+ try{ensureBar();applyTheme();fsFilterDOM();mountAll();try{mountMain()}catch(e){console.error("mw",e)}bgmTick();{const dd=document.querySelector("#hb112 .dot112");if(dd)dd.style.display=unseen()?"inline-block":"none"}if(ST.mod&&document.getElementById("md112"))modalFor(ST.mod,true);if(ST.pn==="bgm")showPanel("bgm");italicize(document.body)}catch(e){console.error("112",e)}};
+
+/* ================= 113차: 업데이트 내역·메인 월드·시설·스킨·폰트 등록 ================= */
+const CUR="v113";
+const VERS=[
+ {v:"v113",d:"2026-12-03",t:[
+  "업데이트 내역 창(📋)이 생겼습니다. 버전마다 새 기능이 줄 글로 정리되고, 버전별 칸을 접었다 펼 수 있습니다.",
+  "메인 화면에 돌아다니는 월드가 항상 떠 있습니다. 출근하면 1층 로비에서 시작하고, 출근 전과 퇴근 후에는 사택 복도가 나옵니다.",
+  "방향키·WASD로 내 캐릭터를 직접 움직이거나, 바닥을 눌러 걸어갈 수 있습니다. 모바일은 화면 아래 방향 버튼을 쓰세요.",
+  "요원 캐릭터는 정해진 구역 안을 자유롭게 돌아다닙니다. 요원 곁에서 F 키(우클릭, 모바일은 요원 탭)를 누르면 휴게실·설정 대사가 작은 말풍선으로 나옵니다.",
+  "엘리베이터를 누르면 층 버튼 패널이 뜨고, 버튼 효과음과 문이 닫히고 열리는 애니메이션과 함께 다른 층으로 이동합니다.",
+  "엘리베이터 옆 종이를 누르면 층별 안내도를 볼 수 있습니다.",
+  "지하 1층 장비 관리실 카운터에서 장비를 대여하고 반납할 수 있습니다.",
+  "2층 직원 카페 카운터에서 커피와 빵 같은 메뉴를 바로 먹거나 사 둘 수 있습니다.",
+  "휴게실·부서 사무실·상점 같은 시설 표지를 눌러 바로 메뉴를 엽니다. 이용 시간 제한은 기존 규칙을 따릅니다.",
+  "화면 스킨이 추가되었습니다. 공공기관 포털(기본), 낡은 서류철, 수사 노트, 터미널 중에서 고를 수 있습니다. (🎨 화면 설정)",
+  "관리자: 내 폰트 등록, 효과음 파일 등록, 요원별 근무 구역 지정, 층별 지도 모양 선택, 업데이트 내역 직접 추가가 가능합니다."]},
+ {v:"v112",d:"2026-12-03",t:[
+  "배경 음악이 추가되었습니다. 관리자가 곡을 등록하고 장면별로 지정하며, 유저는 🎵에서 곡을 고르거나 끌 수 있습니다.",
+  "픽셀 캐릭터 꾸미기가 추가되었습니다. 유저는 내 모습을, 관리자는 요원 모습을 정합니다.",
+  "청사 지도(층 목록 → 엘리베이터 → 구조도 → 방 픽셀 맵)와 사택 복도 픽셀 맵이 추가되었습니다.",
+  "절기·축제 칸에서 관리자도 오늘 날짜의 축제만 보이고, 축제 마당에서 캐릭터들이 돌아다닙니다.",
+  "요원 관리에 사원증 보기(부서별 옆으로 밀기, 증명사진·코드네임·바코드)가 추가되었습니다.",
+  "메인 화면과 서령국 지도에 원하는 그림을 넣을 수 있습니다.",
+  "채팅과 이벤트에서 *글자* 로 쓰면 기울임체로 나옵니다.",
+  "화면 설정(🎨)에서 글씨체, 글자 크기, 강조 색, 모서리, 화면 너비, 애니메이션을 바꿀 수 있습니다."]}
+];
+ST.lo={};ST.mod=null;ST.cf="f2";ST.mwOff=false;ST.lph=null;
+const tplOf=f=>(f&&f.sc)||({f2:"lobby",f3:"cafe",f4:"office",f5:"office",f6:"office",fb1:"base"})[f&&f.id]||"office";
+const TPLN=[["lobby","로비형"],["office","사무층형"],["cafe","카페층형"],["base","지하 장비실형"]];
+const ZLAB={all:"전체",west:"서쪽",east:"동쪽",front:"정면 앞",desk:"사무 구역",cafe:"카페 앞",counter:"카운터 앞"};
+const EL={x:4,y:1.5,t:"elev",ic:"🛗",n:"엘리베이터"},PA_={x:6.5,y:1.5,t:"paper",ic:"📄",n:"층별 안내도"};
+const TPL={
+ lobby:{m:["##################","#..EE.N..........#","#................#","#................#","#.P....CCCC...P..#","#................#","#..S..........S..#","#..S...,,,,,.....#","#......,,,,,.....#","#................#","########DD########"],
+  z:{all:[1,2,16,9],front:[5,5,12,9],west:[1,2,8,9],east:[9,2,16,9]},o:[EL,PA_,{x:9,y:4.5,t:"view",v:"bbs",ic:"📋",n:"민원·게시판"}],sp:[4.5,3.5]},
+ office:{m:["##################","#..EE.N..........#","#................#","#.TT..TT..TT..TT.#","#.TT..TT..TT..TT.#","#................#","#.TT..TT..TT..TT.#","#.TT..TT..TT..TT.#","#.P............P.#","#................#","##################"],
+  z:{all:[1,2,16,9],west:[1,2,8,9],east:[9,2,16,9]},o:[EL,PA_,{x:13.5,y:1.5,t:"view",v:"lounge",ic:"🛋",n:"휴게실"},{x:15.5,y:1.5,t:"view",v:"office",ic:"🗂",n:"부서 사무실"}],sp:[4.5,3]},
+ cafe:{m:["##################","#..EE.N...CCCC...#","#................#","#.TT....TT....TT.#","#.TT....TT....TT.#","#................#","#.TT..TT..TT..TT.#","#.TT..TT..TT..TT.#","#.P............P.#","#................#","##################"],
+  z:{all:[1,2,16,9],cafe:[8,2,15,5],desk:[1,5,16,9]},o:[EL,PA_,{x:12,y:1.5,t:"cafe",ic:"☕",n:"직원 카페"},{x:16,y:2.5,t:"view",v:"office",ic:"🗂",n:"부서 사무실"}],sp:[4.5,3]},
+ base:{m:["##################","#..EE.N..........#","#................#","#.CCCCCC.........#","#................#","#.HHH..HHH..HHH..#","#.HHH..HHH..HHH..#","#................#","#.HHH..HHH..HHH..#","#.P............P.#","##################"],
+  z:{all:[1,2,16,9],counter:[1,4,9,5]},o:[EL,PA_,{x:4.5,y:3.5,t:"eq",ic:"🎒",n:"장비 관리실"}],sp:[4.5,2.5]},
+ dorm:{m:MAPS.dorm,z:{all:[1,4,18,8]},o:[{x:6.5,y:5.5,t:"view",v:"lounge",ic:"🛋",n:"휴게실"},{x:9.5,y:5.5,t:"view",v:"shop",ic:"🛒",n:"상점"},{x:12.5,y:5.5,t:"view",v:"visit",ic:"🚪",n:"다른 부서 구경"},{x:15.5,y:5.5,t:"view",v:"cafe",ic:"☕",n:"출근 전 카페"}],sp:[9.5,7.5]}
+};
+const MW={key:null,sig:null,g:null,w:0,h:0,bg:null,acts:[],objs:[],p:{x:5,y:5,dir:"d",fr:0,ft:0,path:[]},cv:null,run:false,bub:null,keys:{},last:0,near:null,goal:null,fid:null};
+const toast=m=>{try{msgToast(m)}catch(e){}const el=document.getElementById("mwi");if(el)el.textContent=m};
+function wzOf(c){
+ const w=c.wz||{};let f=w.f&&flOf(w.f)?flOf(w.f):X().floors.find(x=>(x.dp||[]).indexOf(c.d)>=0)||flOf("f2")||X().floors[0];
+ const tp=TPL[tplOf(f)]||TPL.office;let z=w.z;if(!tp.z[z])z="all";return{f:f?f.id:"f2",z:z}}
+function sceneKey(){
+ const ph=P.phase;
+ if(ph==="work"){if(ST.lph!=="work")ST.cf="f2";ST.lph="work";if(!flOf(ST.cf))ST.cf=(X().floors.find(f=>tplOf(f)==="lobby")||X().floors[0]||{id:"f2"}).id;return"f:"+ST.cf}
+ ST.lph=ph;return"dorm"}
+function sceneLabel(key){if(key==="dorm")return"🏠 사택 복도";const f=flOf(key.slice(2));return f?"🏢 "+f.lb+" · "+f.n:"🏢 청사"}
+function solid(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=MW.w||j>=MW.h)return true;return(BLK+"N").indexOf(MW.g[j][i])>=0}
+function canStand(x,y){const r=.26;return!(solid(x-r,y-r*.4)||solid(x+r,y-r*.4)||solid(x-r,y+r)||solid(x+r,y+r))}
+function walkTiles(){const a=[];for(let y=0;y<MW.h;y++)for(let x=0;x<MW.w;x++)if(".,Z".indexOf(MW.g[y][x])>=0)a.push([x,y]);return a}
+function enterScene(key){
+ const dorm=key==="dorm",fid=dorm?null:key.slice(2),f=dorm?null:flOf(fid),tpl=dorm?TPL.dorm:(TPL[tplOf(f)]||TPL.office);
+ MW.key=key;MW.fid=fid;MW.tpl=tpl;MW.g=tpl.m.map(r=>r.split(""));MW.h=MW.g.length;MW.w=MW.g[0].length;MW.bub=null;MW.goal=null;
+ const bg=document.createElement("canvas");bg.width=MW.w*T;bg.height=MW.h*T;const bc=bg.getContext("2d");
+ for(let y=0;y<MW.h;y++)for(let x=0;x<MW.w;x++)drawTile(bc,MW.g[y][x],x,y);MW.bg=bg;
+ const A=isA(),ph=P.phase;
+ MW.objs=tpl.o.filter(o=>{if(!dorm)return true;if(o.v==="cafe")return A||ph==="pre";return A||ph==="off"});
+ const all=walkTiles(),used={};MW.acts=[];
+ avChars().filter(c=>dorm?true:wzOf(c).f===fid).slice(0,dorm?10:12).forEach(c=>{
+  const z=dorm?tpl.z.all:(tpl.z[wzOf(c).z]||tpl.z.all),tg=all.filter(p=>p[0]>=z[0]&&p[0]<=z[2]&&p[1]>=z[1]&&p[1]<=z[3]),tl=tg.length?tg:all;
+  let p;for(let i=0;i<30;i++){p=tl[(Math.random()*tl.length)|0];if(!used[p[0]+","+p[1]])break}used[p[0]+","+p[1]]=1;
+  let info=c.n;try{info=c.n+" · "+(c.d||"")+" · "+(c.rk||"")}catch(e){}
+  MW.acts.push({id:c.id,n:c.n,c:c,spec:spec(c),info:info,x:p[0]+.5,y:p[1]+.5,path:[],wt:Math.random()*3,dir:"d",fr:0,ft:0,sp:1.4+Math.random()*.7,tg:tl})});
+ const sp=tpl.sp;MW.p={x:sp[0],y:sp[1],dir:"d",fr:0,ft:0,path:[]};
+ for(let k=0;k<6&&!canStand(MW.p.x,MW.p.y);k++)MW.p.y+=1}
+function lineOf(c){
+ const day=(typeof P==="object"&&P.day)||0;let L=[];
+ const pickL=o=>{if(!o)return[];const a=o[day];return(a&&a.length?a:o[0])||[]};
+ L=pickL(c.ll).filter(x=>typeof x==="string"&&x);
+ if(!L.length)L=pickL(c.cl).map(x=>typeof x==="string"?x:(x&&x.t)||"").filter(Boolean);
+ if(!L.length&&Array.isArray(c.rx)){c.rx.forEach(r=>{if(r&&!r.cond&&Array.isArray(r.t))r.t.forEach(s=>{if(s)L.push(s)})})}
+ if(!L.length)L=["…"];
+ let t=L[(Math.random()*L.length)|0];
+ try{t=t.replace(/\{n\}/g,nick()).replace(/\{c\}/g,c.n)}catch(e){}return t}
+function talk(a){
+ const t=lineOf(a.c);MW.bub={a:a,t:t,until:performance.now()+5200};a.path=[];a.wt=5.2;
+ const dx=MW.p.x-a.x,dy=MW.p.y-a.y;a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");
+ const el=document.getElementById("mwi");if(el)el.textContent=a.n+": "+t.replace(/\*/g,"")}
+function goView(v){
+ if(!isA()){const ph=P.phase;
+  if(v==="lounge"&&ph!=="off"){toast("휴게실은 퇴근 후에 이용할 수 있습니다.");return}
+  if(v==="cafe"&&ph!=="pre"){toast("출근 전 카페는 출근 전에만 이용할 수 있습니다.");return}
+  if((v==="shop"||v==="visit")&&(ph!=="off"||(typeof unlocked==="function"&&!unlocked(v)))){toast("지금은 이용할 수 없습니다.");return}
+  if(["story","office","wlog","rz","op","au","ms","mh"].indexOf(v)>=0&&ph!=="work"){toast("근무 중에만 이용할 수 있습니다.");return}}
+ go(v)}
+function actObj(o){
+ if(o.t==="elev")elevPanel();else if(o.t==="paper")guidePanel();else if(o.t==="cafe")modalFor("cafe");else if(o.t==="eq")modalFor("eq");else if(o.t==="view")goView(o.v)}
+function pathTo(tx,ty){const sx=Math.floor(MW.p.x),sy=Math.floor(MW.p.y);return bfs({w:MW.w,h:MW.h,g:MW.g},sx,sy,tx,ty)}
+function walkNear(x,y,rad,goal){
+ const c=[];for(let j=0;j<MW.h;j++)for(let i=0;i<MW.w;i++){if(WALK.indexOf(MW.g[j][i])<0)continue;const d=Math.hypot(i+.5-x,j+.5-y);if(d<=rad)c.push([i,j,Math.hypot(i+.5-MW.p.x,j+.5-MW.p.y)])}
+ c.sort((a,b)=>a[2]-b[2]);let best=null;
+ for(let k=0;k<Math.min(c.length,8);k++){const p=pathTo(c[k][0],c[k][1]);if(p&&(!best||p.length<best.length))best=p}
+ if(best){MW.p.path=best;MW.goal=goal}else toast("그쪽으로는 갈 수 없습니다.")}
+function objDist(o){return Math.hypot(MW.p.x-o.x,MW.p.y-o.y)}
+function interact(){const n=MW.near;if(!n)return;if(n.o)actObj(n.o);else if(n.a)talk(n.a)}
+function nearest(){
+ let best=null,bd=9;
+ MW.objs.forEach(o=>{const d=objDist(o);if(d<=2.1&&d<bd){bd=d;best={o:o,x:o.x,y:o.y-.6}}});
+ MW.acts.forEach(a=>{const d=Math.hypot(MW.p.x-a.x,MW.p.y-a.y);if(d<=1.9&&d<bd){bd=d;best={a:a,x:a.x,y:a.y-1.4}}});
+ return best}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function wrapT(g,t,mw){const out=[];let cur="";for(const ch of t){if(g.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch===" "?"":ch}else cur+=ch}if(cur)out.push(cur);return out.slice(0,5)}
+function drawBubble(g,x,y,text){
+ g.font="bold 15px sans-serif";g.textAlign="left";g.textBaseline="alphabetic";
+ const L=wrapT(g,text.replace(/\*/g,""),200),w=Math.max.apply(null,L.map(s=>g.measureText(s).width))+18,h=L.length*19+12;
+ const bx=Math.max(4,Math.min(MW.w*T-w-4,x-w/2)),by=Math.max(4,y-h-10);
+ g.fillStyle="#fff";g.strokeStyle="#334155";g.lineWidth=2;rr(g,bx,by,w,h,9);g.fill();g.stroke();
+ g.beginPath();g.moveTo(x-6,by+h);g.lineTo(x,by+h+9);g.lineTo(x+6,by+h);g.closePath();g.fillStyle="#fff";g.fill();
+ g.fillStyle="#1b2430";L.forEach((s,i)=>g.fillText(s,bx+9,by+18+i*19))}
+function stepAgent(a,dt){
+ if(a.path.length){const t=a.path[0],tx=t[0]+.5,ty=t[1]+.5,dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),sp=a.sp*dt;
+  if(d<=sp){a.x=tx;a.y=ty;a.path.shift()}else{a.x+=dx/d*sp;a.y+=dy/d*sp}
+  if(Math.abs(dx)>Math.abs(dy))a.dir=dx>0?"r":"l";else if(d>0)a.dir=dy>0?"d":"u";
+  a.ft+=dt;a.fr=[0,1,0,3][Math.floor(a.ft*6)%4]}
+ else{a.fr=0;a.wt-=dt;if(a.wt<=0){const tg=a.tg[(Math.random()*a.tg.length)|0];a.path=bfs({w:MW.w,h:MW.h,g:MW.g},Math.floor(a.x),Math.floor(a.y),tg[0],tg[1])||[];a.wt=1.5+Math.random()*4.5;if(!a.path.length)a.dir=["d","l","r","u"][(Math.random()*4)|0]}}}
+function mwFrame(now){
+ const cv=MW.cv;if(!cv||!cv.isConnected||!MW.g){MW.run=false;return}
+ try{
+  const dt=Math.min(.08,(now-MW.last)/1000);MW.last=now;
+  const p=MW.p,K=MW.keys,modal=!!document.querySelector("#md112,.elv");
+  let vx=(K.r?1:0)-(K.l?1:0),vy=(K.d?1:0)-(K.u?1:0);if(modal)vx=vy=0;
+  const SP=4.2;
+  if(vx||vy){p.path=[];MW.goal=null;const L=Math.hypot(vx,vy);vx/=L;vy/=L;
+   const nx=p.x+vx*SP*dt;if(canStand(nx,p.y))p.x=nx;const ny=p.y+vy*SP*dt;if(canStand(p.x,ny))p.y=ny;
+   p.dir=Math.abs(vx)>=Math.abs(vy)?(vx>0?"r":"l"):(vy>0?"d":"u");p.ft+=dt;p.fr=[0,1,0,3][Math.floor(p.ft*7)%4]}
+  else if(p.path.length&&!modal){const t=p.path[0],tx=t[0]+.5,ty=t[1]+.5,dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),s=SP*dt;
+   if(d<=s){p.x=tx;p.y=ty;p.path.shift()}else{p.x+=dx/d*s;p.y+=dy/d*s}
+   if(Math.abs(dx)>Math.abs(dy))p.dir=dx>0?"r":"l";else if(d>0)p.dir=dy>0?"d":"u";p.ft+=dt;p.fr=[0,1,0,3][Math.floor(p.ft*7)%4];
+   if(!p.path.length&&MW.goal){const g=MW.goal;MW.goal=null;
+    if(g.o){if(objDist(g.o)<=2.3)actObj(g.o);else toast("가까이 가서 눌러 주세요.")}
+    else if(g.a){if(Math.hypot(p.x-g.a.x,p.y-g.a.y)<=2.4)talk(g.a);else if((g.tr=(g.tr||0)+1)<4)walkNear(g.a.x,g.a.y,1.6,g)}}}
+  else p.fr=0;
+  MW.acts.forEach(a=>stepAgent(a,dt));
+  MW.near=nearest();
+  const g=cv.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(MW.bg,0,0);
+  g.textBaseline="middle";g.textAlign="center";
+  MW.objs.forEach(o=>{g.font="26px serif";g.fillStyle="#000";g.fillText(o.ic,o.x*T,o.y*T-4);
+   if(MW.near&&MW.near.o===o){g.font="bold 13px sans-serif";const w=g.measureText(o.n).width+14;g.fillStyle="rgba(20,28,40,.85)";rr(g,o.x*T-w/2,o.y*T+14,w,20,8);g.fill();g.fillStyle="#fff";g.fillText(o.n,o.x*T,o.y*T+25)}});
+  g.textBaseline="alphabetic";
+  const all=MW.acts.map(a=>({a:a,me:false})).concat([{a:Object.assign({n:(typeof nick==="function"?nick():"나"),spec:meSpec()},p),me:true}]);
+  all.sort((u,v)=>u.a.y-v.a.y).forEach(e=>{const a=e.a,ox=a.x*T-8*SPS,oy=a.y*T+T*.4-22*SPS;spr(g,a.spec,ox,oy,SPS,a.dir,a.fr);
+   if(a.n){g.font="bold 14px sans-serif";g.textAlign="center";g.lineWidth=3;g.strokeStyle="rgba(255,255,255,.95)";g.strokeText(a.n,ox+8*SPS,oy-2);g.fillStyle=e.me?"#c0152b":"#1b2430";g.fillText(a.n,ox+8*SPS,oy-2)}});
+  if(MW.near){const n=MW.near,hx=n.x*T,hy=n.y*T-8;g.fillStyle="#ffd54f";g.strokeStyle="#7a5b00";g.lineWidth=2;rr(g,hx-12,hy-24,24,24,6);g.fill();g.stroke();g.fillStyle="#3a2c00";g.font="bold 15px sans-serif";g.textAlign="center";g.fillText("F",hx,hy-7)}
+  if(MW.bub){if(now>MW.bub.until)MW.bub=null;else{const a=MW.bub.a;drawBubble(g,a.x*T,a.y*T+T*.4-22*SPS-8,MW.bub.t)}}
+ }catch(e){if(!MW.err){MW.err=1;console.error("mw",e)}}
+ requestAnimationFrame(mwFrame)}
+function mainWorldHTML(){
+ if(ST.mwOff)return`<div class="x112row"><button onclick="X112.mw(1)">🗺 월드 펴기</button></div>`;
+ const key=sceneKey();
+ return`<div class="card" style="padding:6px"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">📍 ${E(sceneLabel(key))}</b><button onclick="X112.mw(0)">접기</button></div>
+ <canvas id="mw112" class="w112" tabindex="0"></canvas><div class="mu wi112" id="mwi">방향키·WASD로 이동 · F로 대화/열기 · 요원을 우클릭(모바일은 탭)하면 말풍선 · 시설 아이콘을 눌러 보세요.</div>
+ <div class="dp112"><button data-k="l">◀</button><span><button data-k="u">▲</button><button data-k="d">▼</button></span><button data-k="r">▶</button><button data-f="1">F 대화·열기</button></div></div>`}
+function mountMain(){
+ const cv=document.getElementById("mw112");
+ if(!cv){MW.cv=null;return}
+ const key=sceneKey(),sig=key+"|"+P.day+"|"+P.phase+"|"+D.chars.length+"|"+(isA()?1:0);
+ if(MW.sig!==sig||!MW.g){MW.sig=sig;enterScene(key)}
+ MW.cv=cv;cv.width=MW.w*T;cv.height=MW.h*T;
+ const pos=ev=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(ev.clientX-r.left)*s/T,(ev.clientY-r.top)*s/T]};
+ const hit=(fx,fy)=>{
+  let a=null;MW.acts.forEach(q=>{if(Math.abs(fx-q.x)<=.55&&fy>=q.y-1.2&&fy<=q.y+.55)a=q});
+  if(a)return{a:a};let o=null;MW.objs.forEach(q=>{if(Math.hypot(fx-q.x,fy-q.y)<=1.05)o=q});return o?{o:o}:null};
+ cv.addEventListener("click",ev=>{const q=pos(ev),h=hit(q[0],q[1]);MW.bub=h&&h.a?MW.bub:MW.bub;
+  if(h&&h.o){if(objDist(h.o)<=2.1)actObj(h.o);else walkNear(h.o.x,h.o.y,1.8,{o:h.o})}
+  else if(h&&h.a){if(Math.hypot(MW.p.x-h.a.x,MW.p.y-h.a.y)<=1.9)talk(h.a);else walkNear(h.a.x,h.a.y,1.6,{a:h.a})}
+  else{const tx=Math.floor(q[0]),ty=Math.floor(q[1]);if(ty>=0&&ty<MW.h&&tx>=0&&tx<MW.w&&WALK.indexOf(MW.g[ty][tx])>=0){const p=pathTo(tx,ty);if(p){MW.p.path=p;MW.goal=null}}}});
+ cv.addEventListener("contextmenu",ev=>{ev.preventDefault();const q=pos(ev),h=hit(q[0],q[1]);
+  if(h&&h.a){if(Math.hypot(MW.p.x-h.a.x,MW.p.y-h.a.y)<=2.4)talk(h.a);else walkNear(h.a.x,h.a.y,1.6,{a:h.a})}else if(h&&h.o){actObj(h.o)}});
+ document.querySelectorAll(".dp112 button").forEach(b=>{
+  if(b.dataset.k){const k=b.dataset.k,on=e=>{e.preventDefault();MW.keys[k]=true},off=()=>{MW.keys[k]=false};
+   b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,off))}
+  else if(b.dataset.f)b.addEventListener("click",interact)});
+ if(!MW.run){MW.run=true;MW.last=performance.now();requestAnimationFrame(mwFrame)}}
+const KM={ArrowLeft:"l",a:"l",A:"l",ArrowRight:"r",d:"r",D:"r",ArrowUp:"u",w:"u",W:"u",ArrowDown:"d",s:"d",S:"d"};
+document.addEventListener("keydown",e=>{
+ if(!MW.cv||!MW.cv.isConnected||e.ctrlKey||e.metaKey||e.altKey)return;
+ const t=e.target,tg=(t&&t.tagName)||"";if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;
+ if(document.querySelector("#md112,.elv"))return;
+ const k=KM[e.key];if(k){MW.keys[k]=true;e.preventDefault();return}
+ if(e.key==="f"||e.key==="F"){e.preventDefault();interact()}});
+document.addEventListener("keyup",e=>{const k=KM[e.key];if(k)MW.keys[k]=false});
+W.addEventListener("blur",()=>{MW.keys={}});
+
+/* 효과음 */
+let AC=null;
+function tone(f,d,type,vol,when){try{AC=AC||new(W.AudioContext||W.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+(when||0);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol||.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function playSfx(k,fb){if(ul().nosfx)return;const u=(X().sfx||{})[k];if(u){try{const a=new Audio(u);a.volume=Math.min(1,volNow()+.3);a.play().catch(fb);return}catch(e){}}fb()}
+const sfx={btn(){playSfx("btn",()=>{tone(880,.07,"square",.07);tone(1170,.09,"square",.05,.05)})},ding(){playSfx("ding",()=>{tone(1318,.45,"sine",.16);tone(988,.75,"sine",.12,.3)})},move(){tone(110,.9,"sawtooth",.04)}};
+
+/* 엘리베이터·안내도·카페·장비 */
+function elevPanel(){
+ const fl=X().floors,cur=MW.fid,cf=flOf(cur);
+ openModal(`<div class="elpn"><div class="elpd">${E(cf?cf.lb:"")}</div><div class="elbs">${fl.map(f=>`<button class="elb ${f.id===cur?"here":""}" onclick="X112.ride('${f.id}',this)" title="${E(f.n)}"><b>${E(f.lb)}</b></button>`).join("")}</div><div class="mu" style="text-align:center">가고 싶은 층 버튼을 누르세요.</div><div class="x112row" style="justify-content:center"><button onclick="X112.closeM()">닫기</button></div></div>`);
+ ST.mod=null}
+function guidePanel(){
+ openModal(`<h3>📄 층별 안내도</h3>`+X().floors.map(f=>`<div class="card" style="margin:6px 0;padding:8px"><b>${E(f.lb)}</b> · ${E(f.n)}<div class="mu">${E(f.ds||"")}</div><div class="mu">${f.rooms.filter(r=>r.t!=="hall").map(r=>E(r.n)).join(" · ")}</div>${planSVG(f,false)}</div>`).join("")+`<div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`);ST.mod=null}
+function cafeHTML(){
+ const it=D.cafe||[],msg=(typeof cafM==="string"&&cafM)?cafM:"";
+ return`<h3>☕ 직원 카페</h3><div class="mu">보유 ${P.fen} fen</div>${msg?`<div class="card">${E(msg)}</div>`:""}`+it.map(x=>{let pr=x.p;try{if(typeof cafePrice==="function")pr=cafePrice(x)}catch(e){}return`<div class="card" style="margin:6px 0"><b>${E(x.n)}</b> <span class="mu">${pr}fen</span><div class="mu">${E(x.x||"")}</div><div class="x112row"><button class="pri" onclick="X112.cafe('${x.id}',1)">바로 먹기</button><button onclick="X112.cafe('${x.id}',0)">사 두기</button></div></div>`}).join("")+`<div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`}
+function eqHTML(){
+ if(!isA()&&typeof unlocked==="function"&&!unlocked("eq"))return`<h3>🎒 장비 관리실</h3><div class="card">아직 이용할 수 없습니다.</div><div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`;
+ let h="";try{h=PA.eq()}catch(e){h="<div class='card'>장비 목록을 불러오지 못했습니다.</div>"}
+ return h+`<div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`}
+function modalFor(kind,keep){
+ const b=document.querySelector("#md112 .box"),sc=b?b.scrollTop:0;
+ if(kind==="cafe"){if(!keep)try{cafM=""}catch(e){}openModal(cafeHTML())}else if(kind==="eq")openModal(eqHTML());
+ ST.mod=kind;const nb=document.querySelector("#md112 .box");if(nb&&keep)nb.scrollTop=sc}
+
+/* 업데이트 내역 */
+function logList(){return(X().log||[]).map((e,i)=>Object.assign({u:1,i:i},e)).concat(VERS)}
+const logKey=()=>{const L=logList();return L[0].v+":"+L.reduce((s,e)=>s+e.t.length,0)};
+const unseen=()=>LS("nsma112v","")!==logKey();
+function logView(){
+ LSS("nsma112v",logKey());
+ const A=isA(),L=logList();
+ let h=nav()+`<h3>📋 업데이트 내역</h3><div class="mu">현재 버전 <b>${CUR}</b> · 새 기능이 버전별로 모입니다.</div>`;
+ if(A)h+=`<div class="card"><b>✍ 업데이트 내역 직접 추가</b><input id="lgV" placeholder="버전 이름 (예: v114)"><textarea id="lgT" rows="4" placeholder="새 기능을 한 줄에 하나씩 적으세요"></textarea><button class="pri" onclick="X112.logAdd()">내역 추가</button></div>`;
+ h+=L.map((e,i)=>{const open=ST.lo[e.v]===undefined?i===0:ST.lo[e.v];
+  return`<details class="card vlog" ${open?"open":""} ontoggle="X112.lo('${E(e.v)}',this.open)"><summary><b>${E(e.v)}</b> <span class="mu">${E(e.d||"")}</span>${i===0?' <span class="new112">NEW</span>':""}</summary><div class="vl">${e.t.map(x=>`<p>• ${E(x)}</p>`).join("")}</div>${e.u&&A?`<button onclick="X112.logDel(${e.i})">이 내역 삭제</button>`:""}</details>`}).join("");
+ return h}
+B.x112log=logView;
+
+/* 관리자: 근무 구역 */
+function wzHTML(c){
+ const w=wzOf(c),fl=X().floors,f=flOf(w.f),tp=TPL[tplOf(f)]||TPL.office;
+ return`<div class="card"><b>📍 ${E(c.n)}의 근무 구역</b><div class="mu">메인 월드에서 이 요원이 돌아다니는 층과 구역입니다. (지정하지 않으면 소속 부서의 층)</div>
+ <select onchange="X112.wzSet('${c.id}','f',this.value)">${fl.map(x=>`<option value="${x.id}" ${x.id===w.f?"selected":""}>${E(x.lb)} · ${E(x.n)}</option>`).join("")}</select>
+ <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E(ZLAB[z]||z)}</option>`).join("")}</select></div>`}
+
+Object.assign(W.X112,{
+ lo(v,o){ST.lo[v]=o},
+ logAdd(){const v=(document.getElementById("lgV").value||"").trim(),t=(document.getElementById("lgT").value||"").split("\n").map(s=>s.trim()).filter(Boolean);if(!v||!t.length){toast("버전 이름과 내용을 넣어 주세요.");return}const x=X();x.log=x.log||[];x.log.unshift({v:v,d:new Date().toISOString().slice(0,10),t:t});save();ren()},
+ logDel(i){const x=X();if(x.log){x.log.splice(i,1);save();ren()}},
+ mw(on){ST.mwOff=!on;ren()},
+ ride(fid,btn){const f=flOf(fid);if(!f)return;sfx.btn();btn.classList.add("lit");
+  if(fid===MW.fid){toast("이미 "+f.lb+"입니다.");return}
+  setTimeout(()=>{closeModal();elev2(f.lb+" · "+f.n,()=>{ST.cf=fid;MW.sig=null;ren()})},380)},
+ cafe(id,eat){try{cafeBuy(id,!!eat)}catch(e){}ren()},
+ nosfx(b){const u=ul();u.nosfx=b?1:0;LSS("nsma112u",u)},
+ wzSet(id,k,v){const c=D.chars.find(x=>x.id===id);if(!c)return;c.wz=c.wz||{};c.wz[k]=v;if(k==="f")c.wz.z="all";save();MW.sig=null;ren()},
+ fontAdd(){const n=(document.getElementById("fnN").value||"").trim(),u=(document.getElementById("fnU").value||"").trim();if(!n||!u){toast("폰트 이름과 파일 경로를 넣어 주세요.");return}const x=X();x.fonts=x.fonts||[];x.fonts.push({n:n,url:u});save();applyTheme();ren()},
+ fontDel(i){const x=X();if(x.fonts){x.fonts.splice(i,1);save();applyTheme();ren()}},
+ sfxSet(k,v){const x=X();x.sfx=x.sfx||{};if(v)x.sfx[k]=v;else delete x.sfx[k];save()},
+ sfxTest(k){sfx[k]&&sfx[k]()}
+});
+function elev2(label,cb){
+ const o=document.createElement("div");o.className="elv";
+ o.innerHTML='<div class="cab"><div class="lab">▲ 이동 중</div><div class="dl"></div><div class="dr"></div><div class="mu2">'+E(label)+'</div></div>';
+ document.body.appendChild(o);let done=false;
+ const fin=()=>{if(done)return;done=true;try{cb()}catch(e){}setTimeout(()=>o.remove(),200)};
+ sfx.move();o.onclick=fin;
+ setTimeout(()=>{o.querySelector(".lab").textContent=label;o.classList.add("open");sfx.ding()},1000);
+ setTimeout(fin,2100)}
 
 /* 스타일 */
 const css=`
@@ -9648,7 +9924,25 @@ canvas.w112{width:100%;display:block;image-rendering:pixelated;border-radius:8px
 .elv .lab{position:absolute;top:10px;left:0;right:0;text-align:center;color:#ffb347;font:700 22px monospace;z-index:3}
 .elv .mu2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfd6e0;font-size:15px}
 .elv .dl,.elv .dr{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#aab3c0,#d5dbe4);transition:transform .9s ease;z-index:2}.elv .dl{left:0;border-right:2px solid #6b7482}.elv .dr{right:0}
-.elv.open .dl{transform:translateX(-100%)}.elv.open .dr{transform:translateX(100%)}`;
+.elv.open .dl{transform:translateX(-100%)}.elv.open .dr{transform:translateX(100%)}
+.dp112{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}.dp112 span{display:inline-flex;flex-direction:column;gap:6px}.dp112 button{min-width:48px;min-height:44px;touch-action:none;user-select:none}
+.vlog summary{font-size:18px;padding:6px 2px;cursor:pointer;list-style:none}.vlog summary::-webkit-details-marker{display:none}.vlog summary::before{content:"▸ "}.vlog[open] summary::before{content:"▾ "}.vlog .vl p{margin:6px 0;line-height:1.6}
+.new112{background:#e53935;color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;vertical-align:middle}.dot112{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-left:3px;vertical-align:top}
+.elpn{text-align:center}.elpd{display:inline-block;background:#111;color:#ff7043;font:700 34px monospace;padding:2px 18px;border-radius:6px;margin-bottom:10px;min-width:70px}
+.elbs{display:flex;flex-direction:column;gap:10px;align-items:center;background:#2b2f38;border:4px solid #8f98a8;border-radius:12px;padding:14px;width:110px;margin:6px auto 10px}
+.elb{width:62px;height:62px;border-radius:50%;padding:0;min-width:0;background:radial-gradient(circle at 35% 30%,#fff,#c8ced8);border:3px solid #8f98a8;color:#222;font-size:16px;box-shadow:0 3px 0 #6b7482;transition:all .12s}.elb.here{border-color:#ffb347}.elb.lit{background:radial-gradient(circle at 35% 30%,#fff8dc,#ffb347);box-shadow:0 0 16px #ffb347;transform:translateY(3px)}
+body[data-sk=folder]{--bg:#5b4630;--card:#ecdcb4;--tx:#3a2f1f;--mu:#7a6a4d;--bd:#b89a62;background:#5b4630 repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 8px) !important}
+body[data-sk=folder] .card{background:radial-gradient(circle at 10% 15%,rgba(120,80,30,.14) 0 5%,transparent 6%),radial-gradient(circle at 90% 78%,rgba(120,80,30,.12) 0 8%,transparent 9%),linear-gradient(#efdfb8,#e3cf9f) !important;color:#3a2f1f !important;border:1px solid #b89a62 !important;border-radius:3px 16px 3px 3px !important;box-shadow:0 3px 0 #b89a62,0 8px 14px rgba(0,0,0,.35) !important;position:relative}
+body[data-sk=folder] h3{color:#f3e6c4}
+body[data-sk=folder] .card h3,body[data-sk=folder] .box h3,body[data-sk=folder] #pn112 h3{color:#3a2f1f}
+body[data-sk=folder] .card::before{content:"";position:absolute;top:-1px;right:-1px;border-style:solid;border-width:0 22px 22px 0;border-color:transparent #5b4630 #c9ad74 transparent;pointer-events:none}
+body[data-sk=folder] .card>h3:first-child{display:inline-block;background:#d8c08a;border:1px solid #b89a62;border-bottom:0;border-radius:8px 8px 0 0;padding:2px 12px;margin:-4px 0 6px -4px}
+body[data-sk=note]{--bg:#e9ecef;--card:#fffef6;--tx:#23324a;--bd:#cfe0f0}
+body[data-sk=note] .card{background:repeating-linear-gradient(#fffef6 0 27px,#d4e6f7 27px 28px) !important;border:1px solid #cdd9e6 !important;border-left:4px solid #e57373 !important;border-radius:4px !important;box-shadow:2px 3px 6px rgba(0,0,0,.12) !important}
+body[data-sk=term]{--bg:#05100a;--card:#0a1a10;--tx:#7CFF9B;--mu:#4aa86a;--bd:#1f5a35;--ac:#2ecc71;background:#05100a !important;color:#7CFF9B;font-family:"Courier New",monospace !important}
+body[data-sk=term] .card{background:#0a1a10 !important;border:1px solid #1f5a35 !important;color:#7CFF9B !important;border-radius:2px !important}
+body[data-sk=term] button{background:#0a1a10 !important;color:#7CFF9B !important;border:1px solid #1f5a35 !important}body[data-sk=term] .pri{background:#145a32 !important}
+body[data-sk=term] input,body[data-sk=term] select,body[data-sk=term] textarea{background:#05100a !important;color:#7CFF9B !important;border-color:#1f5a35 !important}`;
 const st=document.createElement("style");st.id="st112";st.textContent=css;document.head.appendChild(st);
 
 startItalic();ensureBar();applyTheme();
