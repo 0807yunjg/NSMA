@@ -9392,7 +9392,6 @@ function spr(g,sp,ox,oy,s,dir,fr){g.imageSmoothingEnabled=false;g.drawImage(fram
 const spC={};
 function spURL(sp,s){s=s||4;const k=JSON.stringify(sp)+s;if(spC[k])return spC[k];const cv=document.createElement("canvas");cv.width=SW*s;cv.height=SH*s;const g=cv.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(frameOf(sp,"d",0),0,0,SW*s,SH*s);return spC[k]=cv.toDataURL()}
 
-W.__sp={frameOf,defSpec,normSpec,SW,SH};
 /* ---------- 픽셀 월드 ---------- */
 const T=48,SPS=3;
 const MAPS={
@@ -9530,8 +9529,8 @@ function dormView(){
 /* ---------- 내 캐릭터·요원 픽셀 편집 ---------- */
 let PXE=null;
 function pxStart(t){
- if(t==="me")PXE={t:"me",spec:Object.assign({},meSpec())};
- else{const c=D.chars.find(x=>x.id===t);PXE={t:t,spec:Object.assign({},spec(c))}}}
+ if(t==="me")PXE={t:"me",tab:"face",spec:Object.assign({},meSpec())};
+ else{const c=D.chars.find(x=>x.id===t);PXE={t:t,tab:"face",spec:Object.assign({},spec(c))}}}
 function pxPrevLoop(cv){
  const g=cv.getContext("2d");g.imageSmoothingEnabled=false;let t0=performance.now();
  (function f(now){if(!cv.isConnected||!PXE)return;g.clearRect(0,0,cv.width,cv.height);
@@ -9540,10 +9539,17 @@ function pxPrevLoop(cv){
 function sw(k,arr){return `<div class="x112sw">${arr.map(c=>`<button style="background:${c}" onclick="X112.pxSet('${k}','${c}')" title="${c}"></button>`).join("")}<input type="color" value="${E((PXE.spec[k]||"#888888").slice(0,7))}" oninput="X112.pxSet('${k}',this.value)"></div>`}
 function sel(k,names){return `<select onchange="X112.pxSet('${k}',this.value)">${names.map((n,i)=>`<option value="${i}" ${(PXE.spec[k]|0)===i?"selected":""}>${E(n)}</option>`).join("")}</select>`}
 function pxEditor(){
- const c=PXE.t==="me"?null:D.chars.find(x=>x.id===PXE.t);
- return `<div class="x112px"><div class="pv"><canvas data-pxprev="1" width="176" height="240" style="width:176px;height:240px;image-rendering:pixelated"></canvas><div class="mu">4방향으로 걷는 모습</div></div><div class="ct">
- <label class="mu">머리 모양</label>${sel("hs",HSN)}<label class="mu">피부색</label>${sw("sk",SK)}<label class="mu">머리색</label>${sw("hc",HC)}
- <label class="mu">옷 모양</label>${sel("os",OSN)}<label class="mu">옷 색</label>${sw("oc",OC)}<label class="mu">바지 색</label>${sw("pc",PC)}<label class="mu">액세서리</label>${sel("ac",ACN)}
+ const c=PXE.t==="me"?null:D.chars.find(x=>x.id===PXE.t),tab=PXE.tab||"face";
+ const T=[["face","🙂 얼굴"],["hair","💇 머리"],["outfit","👕 옷"],["gear","🎒 소품"]];
+ const L=t=>`<label class="mu">${t}</label>`;
+ const G={
+  face:()=>L("피부색")+sw("sk",SK)+L("눈 모양")+sel("es",ESN)+L("눈 색")+sw("ey",EYC)+L("눈썹")+sel("eb",EBN)+L("입")+sel("mo",MON)+L("볼터치")+sel("bl",["없음","있음"])+L("주근깨")+sel("fr",["없음","있음"]),
+  hair:()=>L("머리 모양")+sel("hs",HSN)+L("머리색")+sw("hc",HC),
+  outfit:()=>L("윗옷")+sel("os",OSN)+L("윗옷 색")+sw("oc",OC)+L("보조 색 (넥타이·줄무늬·끈 등)")+sw("o2",OC)+L("아래")+sel("bs",BSN)+L("아래 색")+sw("pc",PC)+L("신발")+sel("ss",SSN)+L("신발 색")+sw("sh",SHC),
+  gear:()=>L("모자·머리 장식")+sel("ht",HTN)+L("장식 색")+sw("hw",OC)+L("안경·마스크")+sel("fa",FAN)+L("목")+sel("nk",NKN)+L("가방")+sel("bag",BGN)+L("스카프·가방 색")+sw("ax",OC)
+ };
+ return `<div class="x112px"><div class="pxpv"><canvas data-pxprev="1" width="176" height="240" style="width:176px;height:240px;image-rendering:pixelated"></canvas><div class="mu">4방향으로 걷는 모습</div></div><div class="pxct">
+ <div class="x112row">${T.map(t=>`<button class="${tab===t[0]?"pri":""}" onclick="X112.pxTab('${t[0]}')">${t[1]}</button>`).join("")}</div>${G[tab]()}
  <div class="x112row"><button onclick="X112.pxRand()">🎲 무작위</button><button class="pri" onclick="X112.pxSave()">💾 저장</button>${c&&c.px?'<button onclick="X112.pxReset()">↺ 자동 모양으로</button>':""}</div></div></div>`}
 function meView(){
  if(!PXE||PXE.t!=="me")pxStart("me");
@@ -9575,7 +9581,7 @@ function cardsHTML(){
   return `<div class="card"><div style="display:flex;align-items:center;gap:6px"><h3 style="margin:0;flex:1">${E(d)} <span class="mu">(${L.length}명)</span></h3><button onclick="X112.slide('${id}',-1)">◀</button><button onclick="X112.slide('${id}',1)">▶</button></div><div class="cs112" id="${id}">${L.map(c=>cardHTML(c,col)).join("")}</div><div class="mu" style="text-align:center">옆으로 밀어서 넘겨 보세요</div></div>`}).join("");
  return secs||'<div class="card mu">등록된 요원이 없습니다.</div>'}
 function openModal(h){let m=document.getElementById("md112");if(!m){m=document.createElement("div");m.id="md112";document.body.appendChild(m)}m.className="md112";m.innerHTML='<div class="box">'+h+"</div>";m.onclick=e=>{if(e.target===m)closeModal()}}
-function closeModal(){ST.mod=null;const m=document.getElementById("md112");if(m)m.remove()}
+function closeModal(){ST.mod=null;const m=document.getElementById("md112");if(m)m.remove();try{bgmTick()}catch(e){}}
 function resizeImg(file,mw,mh,cover,cb){
  const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
   let cw,ch,sx=0,sy=0,sw_=im.width,sh=im.height;
@@ -9586,19 +9592,16 @@ function resizeImg(file,mw,mh,cover,cb){
 /* ---------- 음악 ---------- */
 const CTX=[["login","접속 화면"],["pre","출근 전"],["work","근무 중"],["off","퇴근 후"],["dorm","사택"],["map","청사 지도"],["lounge","휴게실"],["cafe","카페"],["story","사건 파일"],["game","임무·미니게임"],["fest","절기·축제"]];
 const ul=()=>LS("nsma112u",{});
-function ctxNow(){
- if(typeof mode==="undefined"||!mode)return"login";
- const v=view;
- if(v==="fs84")return"fest";if(v==="x112dorm")return"dorm";if(/^x112(map|fl|rm)$/.test(v))return"map";
- if(["rz","op","au","mh","ms"].indexOf(v)>=0)return"game";
- if(v==="lounge")return"lounge";if(v==="cafe")return"cafe";if(v==="story")return"story";
- const ph=P&&P.phase;return ph==="work"?"work":ph==="off"?"off":"pre"}
+function ctxNow(){return ctxChain()[0]}
 function resolveTrack(){
  const x=X(),u=ul();if(u.mute)return null;
- const tr=x.bgm.tracks,c=ctxNow();let id=null;
- if(!+x.bgm.ulock){const p=u.pick||{},v=p[c]||p.all;if(v==="off")return null;if(v&&tr.some(t=>t.id===v&&t.u!==0))id=v}
- if(!id)id=x.bgm.map[c]||x.bgm.map.all||null;
- return tr.find(t=>t.id===id&&t.url)||null}
+ const tr=x.bgm.tracks,chain=ctxChain().concat(["all"]);
+ for(let i=0;i<chain.length;i++){
+  const c=chain[i];let id=null;
+  if(!+x.bgm.ulock){const p=u.pick||{},v=(i<chain.length-1?p[c]:null)||p.all;if(v==="off")return null;if(v&&tr.some(t=>t.id===v&&t.u!==0))id=v}
+  if(!id)id=x.bgm.map[c]||null;
+  if(id){const t=tr.find(t=>t.id===id&&t.url);if(t)return t}}
+ return null}
 const AU=new Audio();AU.loop=true;AU.preload="auto";let curId=undefined,fadeT=null,gest=false;
 const volNow=()=>{const v=ul().vol;return v==null?.5:v};
 function fadeTo(t){
@@ -9642,7 +9645,7 @@ function panelHTML(kind){
  const x=X(),u=ul(),A=isA();
  if(kind==="bgm"){
   const tr=x.bgm.tracks.filter(t=>t.u!==0),cur=resolveTrack();
-  let h=`<h3>🎵 배경 음악</h3><div class="mu">지금 재생: <b>${cur?E(cur.n||cur.url):"없음"}</b> (${E((CTX.find(c=>c[0]===ctxNow())||[0,""])[1])})</div>
+  let h=`<h3>🎵 배경 음악</h3><div class="mu">지금 재생: <b>${cur?E(cur.n||cur.url):"없음"}</b> (${E((ctxList().find(c=>c[0]===ctxNow())||[0,""])[1])})</div>
   <label class="mu">음량 ${Math.round(volNow()*100)}%</label><input type="range" min="0" max="100" value="${Math.round(volNow()*100)}" oninput="X112.vol(this.value)">
   <label><input type="checkbox" style="width:auto" ${u.mute?"checked":""} onchange="X112.mute(this.checked)"> 음악 끄기</label> <label><input type="checkbox" style="width:auto" ${u.nosfx?"checked":""} onchange="X112.nosfx(this.checked)"> 효과음 끄기</label>`;
   if(!x.bgm.tracks.length)h+='<div class="mu" style="margin-top:8px">아직 등록된 음악이 없습니다.</div>';
@@ -9650,7 +9653,7 @@ function panelHTML(kind){
   else if(!tr.length)h+='<div class="mu" style="margin-top:8px">고를 수 있는 곡이 없습니다.</div>';
   else{const p=u.pick||{},op=1;
    h+=`<h4 style="margin:10px 0 4px">모든 장면 같은 곡</h4>${trackSel(p.all,"X112.upick('all',this.value)",1,op)}<h4 style="margin:10px 0 4px">장면별로 고르기 <span class="mu" style="font-weight:400">(비우면 기본 곡)</span></h4>`+
-   CTX.map(c=>`<div style="display:flex;gap:6px;align-items:center"><span style="width:92px;font-size:13px">${E(c[1])}</span>${trackSel(p[c[0]],`X112.upick('${c[0]}',this.value)`,1,op)}</div>`).join("")}
+   ctxList().map(c=>`<div style="display:flex;gap:6px;align-items:center"><span style="width:92px;font-size:13px">${E(c[1])}</span>${trackSel(p[c[0]],`X112.upick('${c[0]}',this.value)`,1,op)}</div>`).join("")}
   return h+(A?'<div class="x112row"><button onclick="X112.panel(null);go(\'x112adm\')">🛠 음악 등록·장면 지정</button></div>':"")+'<div class="x112row"><button onclick="X112.panel(null)">닫기</button></div>'}
  const t=themeNow(),lock=!A&&+(x.theme||{}).ulock;
  return `<h3>🎨 화면 설정</h3><div class="mu">${A?"관리자: 여기서 바꾸면 이 기기에 적용됩니다. 모두에게 적용할 기본값은 ‘112 관리’에서 정합니다.":lock?"관리자가 화면 설정을 고정해 두었습니다.":"내 기기에서만 적용됩니다."}</div>
@@ -9678,7 +9681,7 @@ function admView(){
  ${b.tracks.map(t=>`<div class="card" style="margin:6px 0"><input value="${E(t.n)}" onchange="X112.bgSet('${t.id}','n',this.value)"><input value="${E(t.url)}" onchange="X112.bgSet('${t.id}','url',this.value)"><label><input type="checkbox" style="width:auto" ${t.u!==0?"checked":""} onchange="X112.bgSet('${t.id}','u',this.checked?1:0)"> 유저 선택 허용</label> <button onclick="X112.bgPrev('${t.id}')">▶ 미리듣기</button> <button onclick="X112.bgStop()">■ 정지</button> <button onclick="X112.bgDel('${t.id}')">삭제</button></div>`).join("")}
  <h4 style="margin:10px 0 4px">장면별 기본 곡</h4>
  <div style="display:flex;gap:6px;align-items:center"><span style="width:110px;font-size:13px">모든 장면(기본)</span>${trackSel(b.map.all,"X112.bgMap('all',this.value)",0)}</div>
- ${CTX.map(c=>`<div style="display:flex;gap:6px;align-items:center"><span style="width:110px;font-size:13px">${E(c[1])}</span>${trackSel(b.map[c[0]],`X112.bgMap('${c[0]}',this.value)`,0)}</div>`).join("")}
+ ${ctxList().map(c=>`<div style="display:flex;gap:6px;align-items:center"><span style="width:110px;font-size:13px">${E(c[1])}</span>${trackSel(b.map[c[0]],`X112.bgMap('${c[0]}',this.value)`,0)}</div>`).join("")}
  <label style="display:block;margin-top:8px"><input type="checkbox" style="width:auto" ${+b.ulock?"checked":""} onchange="X112.bgLock(this.checked?1:0)"> 유저가 곡을 바꾸지 못하게 고정</label></div>`;
  const IM=[["home","메인 화면 (공통)"],["pre","메인 화면 · 출근 전"],["work","메인 화면 · 근무 중"],["off","메인 화면 · 퇴근 후"],["map","서령국 지도 배경"]];
  h+=`<div class="card"><h3>🖼 그림 넣기</h3><div class="mu">사진을 올리면 자동으로 줄여서 저장합니다. 용량이 걱정되면 GitHub에 올린 그림의 경로(예: img/main.png)를 주소칸에 넣으세요. 출근 전/근무/퇴근 후를 비워 두면 ‘공통’ 그림이 나옵니다.</div>
@@ -9691,6 +9694,7 @@ function admView(){
  <label class="mu">화면 너비</label><select onchange="X112.thD('mw',this.value)">${[["","기본"],["620","좁게"],["900","넓게"],["1200","아주 넓게"],["1560","최대"]].map(o=>`<option value="${o[0]}" ${String(th.mw||"")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  <label><input type="checkbox" style="width:auto" ${+th.noanim?"checked":""} onchange="X112.thD('noanim',this.checked?1:0)"> 애니메이션 줄이기 (기본)</label><br>
  <label><input type="checkbox" style="width:auto" ${+th.ulock?"checked":""} onchange="X112.thD('ulock',this.checked?1:0)"> 유저가 화면 설정을 바꾸지 못하게 고정</label></div>`;
+ h+=adm115HTML();
  h+=rgAdmHTML();
  h+=`<div class="card"><h3>🔤 내 폰트 · 🔔 효과음 파일</h3><div class="mu">폰트 파일(woff2·ttf·otf)을 GitHub 저장소에 올린 뒤 이름과 경로(예: fonts/my.woff2)를 등록하면 글씨체 목록에 나타납니다.</div>
  <input id="fnN" placeholder="폰트 이름 (예: 서령체)"><input id="fnU" placeholder="파일 경로 (예: fonts/seoryeong.woff2)"><button class="pri" onclick="X112.fontAdd()">폰트 추가</button>
@@ -9726,7 +9730,7 @@ W.X112={
  pxRand(){if(!PXE)return;const r=Math.floor(Math.random()*1e9);PXE.spec=Object.assign({},defSpec("r"+r));ren()},
  pxSave(){if(!PXE)return;if(PXE.t==="me"){PU().px=Object.assign({},PXE.spec)}else{const c=D.chars.find(x=>x.id===PXE.t);if(c)c.px=Object.assign({},PXE.spec)}save();try{msgToast("🎭 저장했습니다.")}catch(e){}ren()},
  pxReset(){const c=PXE&&D.chars.find(x=>x.id===PXE.t);if(c){delete c.px;save();pxStart(c.id);ren()}},
- pxEdit(id){pxStart(id);ren()},pxClose(){PXE=null;ren()},
+ pxEdit(id){pxStart(id);ren()},pxTab(t){if(PXE){PXE.tab=t;ren()}},pxClose(){PXE=null;ren()},
  goFloor(id){const f=flOf(id);if(!f)return;elev(f.lb+" · "+f.n,()=>{ST.fl=id;ST.rm=null;view="x112fl";ren()})},
  goRoom(id){ST.rm=id;view="x112rm";ren()},
  backFloor(){view="x112fl";ren()},
@@ -9771,10 +9775,10 @@ B.home=function(){
  if(typeof mode==="undefined"||!mode)return h;
  const x=X(),ph=P.phase,im=x.img[ph]||x.img.home;
  let top="";
- if(im)top+=`<div class="x112ban"><img src="${E(im)}" alt=""></div>`;
+ if(im)top+=`<div class="x112ban" data-blk="banner"><img src="${E(im)}" alt=""></div>`;
  try{top+=mainWorldHTML()}catch(e){console.error("mwh",e)}
  const A=isA();
- top+=`<div class="x112row x112quick"><button onclick="go('x112map')">🏢 청사 안내</button>${(A||!isW())?'<button onclick="go(\'x112dorm\')">🏠 사택</button>':""}<button onclick="go('x112log')">📋 업데이트</button><button onclick="go('grow')">🪪 사원증</button><button onclick="go('x112me')">🎭 내 캐릭터</button>${A?'<button onclick="go(\'x112adm\')">🛠 112 관리</button>':""}</div>`;
+ top+=`<div class="x112row x112quick" data-blk="quick"><button onclick="go('x112map')">🏢 청사 안내</button>${(A||!isW())?'<button onclick="go(\'x112dorm\')">🏠 사택</button>':""}<button onclick="go('x112log')">📋 업데이트</button><button onclick="go('grow')">🪪 사원증</button><button onclick="go('x112me')">🎭 내 캐릭터</button>${A?'<button onclick="X112.layEdit(1)">🧩 메인 화면 편집</button><button onclick="go(\'x112adm\')">🛠 112 관리</button>':""}</div>`;
  return top+h};
 
 if(typeof mpMini==="function"){const _mm=mpMini;mpMini=function(){let h=_mm.apply(this,arguments);const im=X().img.map;return im&&h?h.replace(/background:radial-gradient[^;"]*?#bcdcf0\)/,"background:url('"+String(im).replace(/'/g,"%27")+"') center/cover"):h}}
@@ -9808,10 +9812,10 @@ W.X112.fsAll=function(v){ST.fsAll=!!v;ren()};
 const _rn=render;
 render=function(){
  ST.fsR=0;_rn.apply(this,arguments);
- try{ensureBar();applyTheme();fsFilterDOM();mountAll();try{mountMain()}catch(e){console.error("mw",e)}bgmTick();{const dd=document.querySelector("#hb112 .dot112");if(dd)dd.style.display=unseen()?"inline-block":"none"}if(ST.mod&&document.getElementById("md112"))modalFor(ST.mod,true);if(ST.pn==="bgm")showPanel("bgm");italicize(document.body)}catch(e){console.error("112",e)}};
+ try{ensureBar();applyTheme();fsFilterDOM();applyLayout();mountAll();document.querySelectorAll("canvas[data-ed]").forEach(cv=>{if(!cv.__m&&ED){cv.__m=1;edBind(cv)}});try{mountMain()}catch(e){console.error("mw",e)}bgmTick();{const dd=document.querySelector("#hb112 .dot112");if(dd)dd.style.display=unseen()?"inline-block":"none"}if(ST.mod&&document.getElementById("md112"))modalFor(ST.mod,true);if(ST.pn==="bgm")showPanel("bgm");italicize(document.body)}catch(e){console.error("112",e)}};
 
 /* ================= 113차: 업데이트 내역·메인 월드·시설·스킨·폰트 등록 ================= */
-const CUR="v114";
+const CUR="v115";
 const VERS=[
  {v:"v113",d:"2026-12-03",t:[
   "업데이트 내역 창(📋)이 생겼습니다. 버전마다 새 기능이 줄 글로 정리되고, 버전별 칸을 접었다 펼 수 있습니다.",
@@ -9855,7 +9859,7 @@ const MW={key:null,sig:null,g:null,w:0,h:0,bg:null,acts:[],objs:[],p:{x:5,y:5,di
 const toast=m=>{try{msgToast(m)}catch(e){}const el=document.getElementById("mwi");if(el)el.textContent=m};
 function wzOf(c){
  const w=c.wz||{};let f=w.f&&flOf(w.f)?flOf(w.f):X().floors.find(x=>(x.dp||[]).indexOf(c.d)>=0)||flOf("f2")||X().floors[0];
- const tp=TPL[tplOf(f)]||TPL.office;let z=w.z;if(!tp.z[z])z="all";return{f:f?f.id:"f2",z:z}}
+ const tp=tpFor(f?f.id:"f2");let z=w.z;if(!tp.z[z])z="all";return{f:f?f.id:"f2",z:z}}
 function sceneKey(){
  const ph=P.phase;
  if(ph==="work"){if(ST.lph!=="work")ST.cf="f2";ST.lph="work";if(!flOf(ST.cf))ST.cf=(X().floors.find(f=>tplOf(f)==="lobby")||X().floors[0]||{id:"f2"}).id;return"f:"+ST.cf}
@@ -9865,15 +9869,15 @@ function solid(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=MW.w||
 function canStand(x,y){const r=.26;return!(solid(x-r,y-r*.4)||solid(x+r,y-r*.4)||solid(x-r,y+r)||solid(x+r,y+r))}
 function walkTiles(){const a=[];for(let y=0;y<MW.h;y++)for(let x=0;x<MW.w;x++)if(".,Z".indexOf(MW.g[y][x])>=0)a.push([x,y]);return a}
 function enterScene(key){
- const dorm=key==="dorm",fid=dorm?null:key.slice(2),f=dorm?null:flOf(fid),tpl=dorm?TPL.dorm:(TPL[tplOf(f)]||TPL.office);
+ const dorm=key==="dorm",fid=dorm?null:key.slice(2),f=dorm?null:flOf(fid),tpl=tpFor(dorm?"dorm":fid);
  MW.key=key;MW.fid=fid;MW.tpl=tpl;MW.g=tpl.m.map(r=>r.split(""));MW.h=MW.g.length;MW.w=MW.g[0].length;MW.bub=null;MW.goal=null;
  const bg=document.createElement("canvas");bg.width=MW.w*T;bg.height=MW.h*T;const bc=bg.getContext("2d");
  for(let y=0;y<MW.h;y++)for(let x=0;x<MW.w;x++)drawTile(bc,MW.g[y][x],x,y);MW.bg=bg;
  const A=isA(),ph=P.phase;
  MW.objs=tpl.o.filter(o=>{if(!dorm)return true;if(o.v==="cafe")return A||ph==="pre";return A||ph==="off"});
  const all=walkTiles(),used={};MW.acts=[];
- avChars().filter(c=>dorm?true:wzOf(c).f===fid).slice(0,dorm?10:12).forEach(c=>{
-  const z=dorm?tpl.z.all:(tpl.z[wzOf(c).z]||tpl.z.all),tg=all.filter(p=>p[0]>=z[0]&&p[0]<=z[2]&&p[1]>=z[1]&&p[1]<=z[3]),tl=tg.length?tg:all;
+ avChars().filter(c=>{if(dorm)return true;const p=placeOf(c);return p&&p.f===fid}).slice(0,dorm?10:12).forEach(c=>{
+  const pl=dorm?null:placeOf(c),z=dorm?tpl.z.all:(tpl.z[pl.z]||tpl.z.all),tg=all.filter(p=>p[0]>=z[0]&&p[0]<=z[2]&&p[1]>=z[1]&&p[1]<=z[3]),tl=tg.length?tg:all;
   let p;for(let i=0;i<30;i++){p=tl[(Math.random()*tl.length)|0];if(!used[p[0]+","+p[1]])break}used[p[0]+","+p[1]]=1;
   let info=c.n;try{info=c.n+" · "+(c.d||"")+" · "+(c.rk||"")}catch(e){}
   MW.acts.push({id:c.id,n:c.n,c:c,spec:spec(c),info:info,x:p[0]+.5,y:p[1]+.5,path:[],wt:Math.random()*3,dir:"d",fr:0,ft:0,sp:1.4+Math.random()*.7,tg:tl})});
@@ -9891,7 +9895,7 @@ function lineOf(c){
 function talk(a){
  const t=lineOf(a.c);MW.bub={a:a,t:t,until:performance.now()+5200};a.path=[];a.wt=5.2;
  const dx=MW.p.x-a.x,dy=MW.p.y-a.y;a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");
- const el=document.getElementById("mwi");if(el)el.textContent=a.n+": "+t.replace(/\*/g,"")}
+ const el=document.getElementById("mwi");if(el){el.textContent=a.n+": "+t.replace(/\*/g,"");if(a.mk)el.textContent+=(a.mk==="🎂"?"  🎂 오늘은 생일입니다!":"  ❗ 새 소식이 있습니다 (인물 도감·우편함 확인)")}}
 function goView(v){
  if(!isA()){const ph=P.phase;
   if(v==="lounge"&&ph!=="off"){toast("휴게실은 퇴근 후에 이용할 수 있습니다.");return}
@@ -9955,23 +9959,24 @@ function mwFrame(now){
   g.textBaseline="alphabetic";
   const all=MW.acts.map(a=>({a:a,me:false})).concat([{a:Object.assign({n:(typeof nick==="function"?nick():"나"),spec:meSpec()},p),me:true}]);
   all.sort((u,v)=>u.a.y-v.a.y).forEach(e=>{const a=e.a,ox=a.x*T-11*SPS,oy=a.y*T+T*.4-28*SPS;spr(g,a.spec,ox,oy,SPS,a.dir,a.fr);
-   if(a.n){g.font="bold 14px sans-serif";g.textAlign="center";g.lineWidth=3;g.strokeStyle="rgba(255,255,255,.95)";g.strokeText(a.n,ox+11*SPS,oy+2);g.fillStyle=e.me?"#c0152b":"#1b2430";g.fillText(a.n,ox+11*SPS,oy+2)}});
+   if(a.n){g.font="bold 14px sans-serif";g.textAlign="center";g.lineWidth=3;g.strokeStyle="rgba(255,255,255,.95)";g.strokeText(a.n,ox+11*SPS,oy+2);g.fillStyle=e.me?"#c0152b":"#1b2430";g.fillText(a.n,ox+11*SPS,oy+2)}if(a.mk){g.font="22px serif";g.textAlign="center";g.fillStyle="#000";g.fillText(a.mk,ox+11*SPS,oy-14+Math.sin(now/260)*3)}});
+  tintFx(g);
   if(MW.near){const n=MW.near,hx=n.x*T,hy=n.y*T-8;g.fillStyle="#ffd54f";g.strokeStyle="#7a5b00";g.lineWidth=2;rr(g,hx-12,hy-24,24,24,6);g.fill();g.stroke();g.fillStyle="#3a2c00";g.font="bold 15px sans-serif";g.textAlign="center";g.fillText("F",hx,hy-7)}
   if(MW.bub){if(now>MW.bub.until)MW.bub=null;else{const a=MW.bub.a;drawBubble(g,a.x*T,a.y*T+T*.4-28*SPS-4,MW.bub.t)}}
  }catch(e){if(!MW.err){MW.err=1;console.error("mw",e)}}
  requestAnimationFrame(mwFrame)}
 function mainWorldHTML(){
- if(ST.mwOff)return`<div class="x112row"><button onclick="X112.mw(1)">🗺 월드 펴기</button></div>`;
+ if(ST.mwOff)return`<div class="x112row" data-blk="world"><button onclick="X112.mw(1)">🗺 월드 펴기</button></div>`;
  const key=sceneKey();
- return`<div class="card" style="padding:6px"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">📍 ${E(sceneLabel(key))}</b><button onclick="X112.mw(0)">접기</button></div>
+ return`<div class="card" data-blk="world" style="padding:6px"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">📍 ${E(sceneLabel(key))} <span class="mu">· 🕘 ${E(slot())}</span></b><button onclick="X112.mw(0)">접기</button></div>
  <canvas id="mw112" class="w112" tabindex="0"></canvas><div class="mu wi112" id="mwi">방향키·WASD로 이동 · F로 대화/열기 · 요원을 우클릭(모바일은 탭)하면 말풍선 · 시설 아이콘을 눌러 보세요.</div>
  <div class="dp112"><button data-k="l">◀</button><span><button data-k="u">▲</button><button data-k="d">▼</button></span><button data-k="r">▶</button><button data-f="1">F 대화·열기</button></div></div>`}
 function mountMain(){
  const cv=document.getElementById("mw112");
  if(!cv){MW.cv=null;return}
- const key=sceneKey(),sig=key+"|"+P.day+"|"+P.phase+"|"+D.chars.length+"|"+(isA()?1:0);
+ const key=sceneKey(),sig=key+"|"+P.day+"|"+P.phase+"|"+slot()+"|"+D.chars.length+"|"+(isA()?1:0);
  if(MW.sig!==sig||!MW.g){MW.sig=sig;enterScene(key)}
- MW.cv=cv;cv.width=MW.w*T;cv.height=MW.h*T;
+ MW.cv=cv;cv.width=MW.w*T;cv.height=MW.h*T;MW.acts.forEach(a=>{a.mk=markOf(a.c)});
  const pos=ev=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(ev.clientX-r.left)*s/T,(ev.clientY-r.top)*s/T]};
  const hit=(fx,fy)=>{
   let a=null;MW.acts.forEach(q=>{if(Math.abs(fx-q.x)<=.55&&fy>=q.y-1.2&&fy<=q.y+.55)a=q});
@@ -10020,7 +10025,7 @@ function eqHTML(){
 function modalFor(kind,keep){
  const b=document.querySelector("#md112 .box"),sc=b?b.scrollTop:0;
  if(kind==="cafe"){if(!keep)try{cafM=""}catch(e){}openModal(cafeHTML())}else if(kind==="eq")openModal(eqHTML());
- ST.mod=kind;const nb=document.querySelector("#md112 .box");if(nb&&keep)nb.scrollTop=sc}
+ ST.mod=kind;const nb=document.querySelector("#md112 .box");if(nb&&keep)nb.scrollTop=sc;try{bgmTick()}catch(e){}}
 
 /* 업데이트 내역 */
 function logList(){return(X().log||[]).map((e,i)=>Object.assign({u:1,i:i},e)).concat(VERS)}
@@ -10038,10 +10043,10 @@ B.x112log=logView;
 
 /* 관리자: 근무 구역 */
 function wzHTML(c){
- const w=wzOf(c),fl=X().floors,f=flOf(w.f),tp=TPL[tplOf(f)]||TPL.office;
+ const w=wzOf(c),fl=X().floors,f=flOf(w.f),tp=tpFor(w.f);
  return`<div class="card"><b>📍 ${E(c.n)}의 근무 구역</b><div class="mu">메인 월드에서 이 요원이 돌아다니는 층과 구역입니다. (지정하지 않으면 소속 부서의 층)</div>
  <select onchange="X112.wzSet('${c.id}','f',this.value)">${fl.map(x=>`<option value="${x.id}" ${x.id===w.f?"selected":""}>${E(x.lb)} · ${E(x.n)}</option>`).join("")}</select>
- <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E(ZLAB[z]||z)}</option>`).join("")}</select></div>`}
+ <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select></div>`}
 
 Object.assign(W.X112,{
  lo(v,o){ST.lo[v]=o},
@@ -10134,6 +10139,198 @@ Object.assign(W.X112,{
  rgAuto(){let n=0;MSRC.forEach(s=>(D[s[0]]||[]).forEach(g=>{if(!g.rg){const r=regOf(g);if(r){g.rg=r;n++}}}));save();toast(n+"건을 지역에 연결했습니다.");ren()}
 });
 
+/* ================= 115차: 일정 연동·머리 위 표시·맵 편집기·메인 화면 편집·장소별 BGM·도트 개편 ================= */
+VERS.unshift({v:"v115",d:"2026-12-04",t:[
+ "월드 속 요원이 인물 일정(아침·오전·오후·저녁)에 따라 카페, 탕비실, 정원, 사무실로 옮겨 다닙니다. 첫 임무를 마치면 ‘오후’가 되어 요원들이 다른 곳으로 이동합니다.",
+ "월드 위에 지금 시간대(🕘 오전·오후 등)가 표시되고, 시간대에 맞춰 화면 색감이 바뀝니다.",
+ "새 인물 정보나 읽지 않은 편지가 있는 요원 머리 위에 ❗가, 오늘이 생일인 요원 머리 위에 🎂가 떠오릅니다. (선톡은 핸드폰에만 표시됩니다)",
+ "도트 캐릭터가 스타듀밸리풍으로 새로 그려졌습니다. 외곽선과 음영, 큰 머리, 걷는 동작이 들어갔고 얼굴·머리·옷·소품을 탭으로 나눠 세세하게 꾸밀 수 있습니다. 머리 12종, 윗옷 8종, 눈 5종, 모자 6종 등.",
+ "관리자: 메인 화면 편집(🧩)으로 회사 월드, 달력, 서령국 지도, 날씨, 공지 등 모든 칸의 위치·너비·높이를 조절하고 숨길 수 있습니다.",
+ "관리자: 월드 맵 편집기에서 층과 사택의 벽·책상·시설을 직접 칠하고, 시설을 눌렀을 때 열릴 메뉴와 요원 구역을 정할 수 있습니다.",
+ "관리자: 일정 장소(카페·탕비실·정원 등)가 월드 어느 층·구역에 해당하는지 정할 수 있습니다.",
+ "배경 음악을 층별, 사택, 카페 이용 중, 장비 관리실 이용 중처럼 장소별로 지정할 수 있습니다. 지정하지 않으면 근무 중·퇴근 후 곡이 그대로 나옵니다."]});
+ST.layEdit=false;ST.med=null;
+
+/* ---------- 일정 → 월드 위치 ---------- */
+const LOCDEF={"카페":["cafe","cafe"],"탕비실":["cafe","all"],"정원":["lobby","front"],"로비":["lobby","all"],"휴게실":["lobby","east"]};
+function tpFor(sid){
+ const ov=(X().maps||{})[sid];
+ if(ov&&Array.isArray(ov.m)&&ov.m.length&&ov.m[0])return{m:ov.m,z:ov.z&&Object.keys(ov.z).length?ov.z:{all:[1,1,ov.m[0].length-2,ov.m.length-2]},zl:ov.zl||{},o:ov.o||[],sp:ov.sp||[2.5,2.5],ov:1};
+ if(sid==="dorm")return TPL.dorm;
+ return TPL[tplOf(flOf(sid))]||TPL.office}
+function locPlace(l){
+ const lm=X().locmap||{};
+ for(const k of Object.keys(lm)){if(l.indexOf(k)>=0&&lm[k]&&lm[k].f&&flOf(lm[k].f))return{f:lm[k].f,z:lm[k].z||"all"}}
+ for(const k of Object.keys(LOCDEF)){if(l.indexOf(k)>=0){const f=X().floors.find(x=>tplOf(x)===LOCDEF[k][0]);if(f)return{f:f.id,z:LOCDEF[k][1]}}}
+ return null}
+function placeOf(c){
+ let l="";try{l=String(loc_(c)||"")}catch(e){}
+ if(l==="휴무")return null;
+ const p=l&&locPlace(l);
+ if(p){const tp=tpFor(p.f);return{f:p.f,z:tp.z[p.z]?p.z:"all"}}
+ return wzOf(c)}
+function markOf(c){
+ try{
+  if(typeof bd83==="function"&&bd83(c,P.day))return"🎂";
+  if(typeof infNew==="function"&&infNew().some(o=>o.c&&o.c.id===c.id))return"❗";
+  const L=D.ltm||[];if(L.some(x=>x.cid===c.id&&P.ltd&&P.ltd[x.id]&&!(P.ltr||{})[x.id]))return"❗"
+ }catch(e){}
+ return""}
+function tintFx(g){
+ const k={"아침":"rgba(255,226,160,.10)","오후":"rgba(255,170,90,.10)","저녁":"rgba(24,36,110,.26)"}[slot()];
+ if(k){g.fillStyle=k;g.fillRect(0,0,MW.w*T,MW.h*T)}}
+
+/* ---------- 장소별 BGM ---------- */
+function ctxList(){
+ const a=CTX.slice(),fl=X().floors;
+ fl.forEach(f=>a.push(["fl:"+f.id,"🏢 "+f.lb+" "+f.n]));
+ a.push(["fac:cafe","☕ 카페 이용 중"],["fac:eq","🎒 장비 관리실 이용 중"]);
+ return a}
+function ctxChain(){
+ if(typeof mode==="undefined"||!mode)return["login"];
+ const v=view,ph=P&&P.phase,base=ph==="work"?"work":ph==="off"?"off":"pre";
+ if(v==="fs84")return["fest",base];
+ if(v==="x112dorm")return["dorm",base];
+ if(/^x112(map|fl|rm)$/.test(v))return["map",base];
+ if(["rz","op","au","mh","ms"].indexOf(v)>=0)return["game",base];
+ if(v==="lounge"||v==="cafe"||v==="story")return[v,base];
+ if(v==="home"){
+  try{if(MW.cv&&MW.cv.isConnected&&MW.key){
+   const ch=[];if(ST.mod==="cafe"||ST.mod==="eq")ch.push("fac:"+ST.mod);
+   if(MW.key==="dorm")ch.push("dorm");else if(MW.fid)ch.push("fl:"+MW.fid);
+   ch.push(base);return ch}}catch(e){}}
+ return[base]}
+
+/* ---------- 월드 맵 편집기 ---------- */
+const TILEP=[["#","벽"],[".","바닥"],[",","카펫"],["T","책상"],["P","화분"],["B","침대"],["S","소파"],["C","카운터"],["E","엘리베이터"],["N","안내도(벽)"],["H","서가"],["K","노점"],["L","등롱"],["W","물"],["Z","무대"],["G","잔디"],["D","문턱"]];
+const VIEWS=[["lounge","🛋","휴게실"],["office","🗂","부서 사무실"],["shop","🛒","상점"],["visit","🚪","다른 부서 구경"],["bbs","📋","민원·게시판"],["story","📁","사건 파일"],["mp","🗺","서령국 지도"],["grow","🪪","요원 관리"],["cafe","☕","출근 전 카페"]];
+const OBJK=[["elev","🛗","엘리베이터"],["paper","📄","층별 안내도"],["cafe","☕","직원 카페"],["eq","🎒","장비 관리실"],["view","➡","메뉴 열기"]];
+let ED=null;
+function edStart(id){
+ const tp=tpFor(id);
+ ED={id:id,m:tp.m.map(r=>r.split("")),o:JSON.parse(JSON.stringify(tp.o)),z:JSON.parse(JSON.stringify(tp.z)),zl:Object.assign({},tp.zl||{}),sp:tp.sp.slice(),tool:"tile",tile:"#",ok:"elev",vv:"lounge",zn:Object.keys(tp.z)[0]||"all",drag:null,painting:false}}
+function sceneName(id){if(id==="dorm")return"사택 복도";const f=flOf(id);return f?f.lb+" · "+f.n:id}
+function edView(){
+ if(!isA())return nav()+'<div class="card">관리자만 볼 수 있습니다.</div>';
+ if(!ED)return nav()+'<div class="card">편집할 장면을 먼저 고르세요. (112 관리 → 월드 맵 편집)</div>';
+ const tools=[["tile","🖌 타일"],["obj","📍 시설"],["sp","🚩 시작 위치"],["zone","🟦 요원 구역"],["del","🗑 시설 지우기"]];
+ let h=nav()+`<h3>🗺 월드 맵 편집 — ${E(sceneName(ED.id))}</h3><div class="mu">그림 위를 눌러 칠하세요. 칠한 결과는 [저장]을 눌러야 게임에 반영됩니다.</div>
+ <div class="x112row">${tools.map(t=>`<button class="${ED.tool===t[0]?"pri":""}" onclick="X112.edTool('${t[0]}')">${t[1]}</button>`).join("")}</div>`;
+ if(ED.tool==="tile")h+=`<div class="x112row">${TILEP.map(t=>`<button class="${ED.tile===t[0]?"pri":""}" onclick="X112.edTile('${t[0]}')">${t[1]}</button>`).join("")}</div>`;
+ if(ED.tool==="obj")h+=`<div class="x112row"><select onchange="X112.edKind(this.value)">${OBJK.map(o=>`<option value="${o[0]}" ${ED.ok===o[0]?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select>${ED.ok==="view"?`<select onchange="X112.edVV(this.value)">${VIEWS.map(o=>`<option value="${o[0]}" ${ED.vv===o[0]?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select>`:""}</div><div class="mu">시설을 놓을 칸을 누르세요. 엘리베이터·안내도는 벽 쪽 칸에 놓으면 보기 좋습니다.</div>`;
+ if(ED.tool==="zone")h+=`<div class="x112row"><select onchange="X112.edZn(this.value)">${Object.keys(ED.z).map(k=>`<option value="${E(k)}" ${ED.zn===k?"selected":""}>${E(ED.zl[k]||ZLAB[k]||k)}</option>`).join("")}</select><button onclick="X112.edZDel()">구역 삭제</button></div><div class="x112row"><input id="edzn" placeholder="새 구역 이름" style="flex:1"><button onclick="X112.edZAdd()">구역 추가</button></div><div class="mu">구역을 고른 뒤 그림 위를 끌어서 영역을 정하세요. 이 영역 안에서 요원이 돌아다닙니다.</div>`;
+ h+=`<div class="card" style="padding:6px"><canvas data-ed="1" width="${ED.m[0].length*48}" height="${ED.m.length*48}" style="width:100%;display:block;touch-action:none;cursor:crosshair;background:#222;border-radius:6px"></canvas></div>
+ <div class="x112row"><span class="mu">가로</span><input id="edw" type="number" min="10" max="32" value="${ED.m[0].length}" style="width:64px"><span class="mu">세로</span><input id="edh" type="number" min="7" max="20" value="${ED.m.length}" style="width:64px"><button onclick="X112.edSize()">크기 적용</button><button onclick="X112.edBorder()">외벽 두르기</button><button onclick="X112.edFill()">바닥으로 비우기</button></div>
+ <div class="x112row"><button class="pri" onclick="X112.edSave()">💾 저장</button><button onclick="X112.edReset()">↺ 기본 맵으로 되돌리기</button><button onclick="X112.edCancel()">닫기</button></div>`;
+ return h}
+B.x112med=edView;
+function edDraw(cv){
+ const g=cv.getContext("2d");g.imageSmoothingEnabled=false;
+ for(let y=0;y<ED.m.length;y++)for(let x=0;x<ED.m[0].length;x++)drawTile(g,ED.m[y][x],x,y);
+ g.strokeStyle="rgba(0,0,0,.10)";g.lineWidth=1;
+ for(let x=0;x<=ED.m[0].length;x++){g.beginPath();g.moveTo(x*48,0);g.lineTo(x*48,ED.m.length*48);g.stroke()}
+ for(let y=0;y<=ED.m.length;y++){g.beginPath();g.moveTo(0,y*48);g.lineTo(ED.m[0].length*48,y*48);g.stroke()}
+ Object.keys(ED.z).forEach(k=>{const z=ED.z[k],sel=k===ED.zn&&ED.tool==="zone";g.fillStyle=sel?"rgba(255,230,0,.28)":"rgba(80,160,255,.14)";g.fillRect(z[0]*48,z[1]*48,(z[2]-z[0]+1)*48,(z[3]-z[1]+1)*48);g.strokeStyle=sel?"#c9a400":"#3b82f6";g.lineWidth=2;g.strokeRect(z[0]*48+1,z[1]*48+1,(z[2]-z[0]+1)*48-2,(z[3]-z[1]+1)*48-2);g.fillStyle="#102a56";g.font="bold 13px sans-serif";g.textAlign="left";g.fillText(ED.zl[k]||ZLAB[k]||k,z[0]*48+4,z[1]*48+15)});
+ if(ED.drag){const d=ED.drag,x0=Math.min(d[0],d[2]),y0=Math.min(d[1],d[3]),x1=Math.max(d[0],d[2]),y1=Math.max(d[1],d[3]);g.strokeStyle="#e11d48";g.setLineDash([6,4]);g.strokeRect(x0*48+2,y0*48+2,(x1-x0+1)*48-4,(y1-y0+1)*48-4);g.setLineDash([])}
+ g.textAlign="center";g.textBaseline="middle";g.font="28px serif";g.fillStyle="#000";
+ ED.o.forEach(o=>{g.fillText(o.ic||"❔",o.x*48,o.y*48)});
+ g.fillText("🚩",ED.sp[0]*48,ED.sp[1]*48);g.textBaseline="alphabetic"}
+function edBind(cv){
+ const pos=e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(e.clientX-r.left)*s/48,(e.clientY-r.top)*s/48]};
+ const inb=(x,y)=>x>=0&&y>=0&&x<ED.m[0].length&&y<ED.m.length;
+ const act=(e,first)=>{
+  const p=pos(e),x=Math.floor(p[0]),y=Math.floor(p[1]);if(!inb(x,y))return;
+  if(ED.tool==="tile"){if(ED.m[y][x]!==ED.tile){ED.m[y][x]=ED.tile;edDraw(cv)}}
+  else if(first&&ED.tool==="obj"){
+   const k=ED.ok,def=OBJK.find(o=>o[0]===k),vw=VIEWS.find(o=>o[0]===ED.vv),cx=x+.5,cy=y+.5;
+   ED.o=ED.o.filter(o=>!(Math.abs(o.x-cx)<.6&&Math.abs(o.y-cy)<.6));
+   const ob={x:cx,y:cy,t:k,ic:k==="view"?vw[1]:def[1],n:k==="view"?vw[2]:def[2]};if(k==="view")ob.v=ED.vv;ED.o.push(ob);edDraw(cv)}
+  else if(first&&ED.tool==="sp"){ED.sp=[x+.5,y+.5];edDraw(cv)}
+  else if(first&&ED.tool==="del"){let best=-1,bd=1;ED.o.forEach((o,i)=>{const d=Math.hypot(o.x-p[0],o.y-p[1]);if(d<bd){bd=d;best=i}});if(best>=0){ED.o.splice(best,1);edDraw(cv)}}
+  else if(ED.tool==="zone"){if(first)ED.drag=[x,y,x,y];else if(ED.drag){ED.drag[2]=x;ED.drag[3]=y}edDraw(cv)}};
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();ED.painting=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}act(e,true)});
+ cv.addEventListener("pointermove",e=>{if(ED.painting)act(e,false)});
+ const up=()=>{if(!ED.painting)return;ED.painting=false;
+  if(ED.tool==="zone"&&ED.drag){const d=ED.drag;ED.z[ED.zn]=[Math.min(d[0],d[2]),Math.min(d[1],d[3]),Math.max(d[0],d[2]),Math.max(d[1],d[3])];ED.drag=null;edDraw(cv)}};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ edDraw(cv)}
+
+/* ---------- 메인 화면 편집 ---------- */
+const LAYN={world:"회사 월드",quick:"빠른 메뉴",banner:"메인 그림",mood:"관리청 분위기",rec:"오늘의 추천 임무",conflict:"갈등 알림",hero:"포털 배너",weather:"날씨",service:"업무 서비스",map:"서령국 지도",notice:"공지사항",todayev:"오늘의 이벤트",board:"게시판 최신 글",staff:"직원 위치 현황",weekly:"주간 활동 리포트",cal:"달력",unlock:"해금 알림",festival:"절기·축제 알림",note:"쪽지",bedroom:"침실"};
+function blkId(el){
+ const d=el.getAttribute("data-blk");if(d)return d;
+ if(el.classList.contains("hero"))return"hero";if(el.tagName==="DETAILS")return"note";if(el.classList.contains("scene"))return"bedroom";
+ const t=(el.innerText||"").replace(/\s+/g," ").trim();
+ const R=[[/^🌡 관리청 분위기/,"mood"],[/^⭐ 오늘의 추천 임무/,"rec"],[/^⚡ 갈등/,"conflict"],[/· (봄|여름|가을|겨울) · DAY/,"weather"],[/^업무 서비스/,"service"],[/^🗺 서령국 지도/,"map"],[/^공지사항/,"notice"],[/^🎉 오늘의 이벤트/,"todayev"],[/^📋 게시판 최신/,"board"],[/^직원 위치 현황/,"staff"],[/^📊 주간 활동/,"weekly"],[/^📅 달력/,"cal"],[/^🎑 오늘은/,"festival"],[/^🔓/,"unlock"]];
+ for(let i=0;i<R.length;i++)if(R[i][0].test(t))return R[i][1];
+ return"x"+hash(t.slice(0,16)).toString(36)}
+function applyLayout(){
+ const q=document.querySelector(".x112quick");if(!q)return;
+ const lay=X().lay||{},edit=ST.layEdit&&isA();
+ if(!(+lay.on)&&!edit)return;
+ const c=q.parentElement,kids=[].slice.call(c.children),items=[];let anchor=null;
+ kids.forEach(e=>{
+  if(/^(HEADER|NAV|BUTTON|SCRIPT|STYLE)$/.test(e.tagName)||e.id==="hg112")return;
+  const ps=getComputedStyle(e).position;if(ps==="fixed"||ps==="absolute")return;
+  if(!anchor)anchor=e;
+  if(e.classList.contains("pg")&&e.children.length===2&&e.children[1].tagName==="ASIDE"){
+   [].slice.call(e.children[0].children).concat([].slice.call(e.children[1].children)).forEach(x=>items.push(x));e.style.display="none";return}
+  if(!e.offsetHeight&&!(e.innerText||"").trim())return;
+  items.push(e)});
+ if(!items.length||!anchor)return;
+ const seen={},ids=items.map(e=>{let id=blkId(e);if(seen[id]){seen[id]++;id+="_"+seen[id]}else seen[id]=1;return id});
+ const ord=lay.ord||[],lb=lay.b||{};
+ const list=items.map((el,i)=>({el:el,id:ids[i],i:i})).sort((a,b)=>{const ia=ord.indexOf(a.id),ib=ord.indexOf(b.id);if(ia<0&&ib<0)return a.i-b.i;if(ia<0)return 1;if(ib<0)return-1;return ia-ib});
+ if(edit&&!lay.ord){lay.ord=list.map(x=>x.id);X().lay=lay;save()}
+ const g=document.createElement("div");g.id="hg112";c.insertBefore(g,anchor);
+ if(edit)g.insertAdjacentHTML("beforeend",`<div class="card lay112top" style="grid-column:span 12"><b>🧩 메인 화면 편집 중</b><div class="mu">각 칸 위쪽 막대에서 순서(▲▼), 너비, 높이를 바꾸고 숨길 수 있습니다. 바로 저장됩니다.</div><div class="x112row"><button class="pri" onclick="X112.layEdit(0)">편집 끝내기</button><button onclick="X112.layOff()">↺ 원래 배치로 되돌리기</button></div></div>`);
+ const WO=[[12,"전체"],[9,"3/4"],[8,"2/3"],[6,"1/2"],[4,"1/3"],[3,"1/4"]],HO=[[0,"자동"],[140,"작게"],[240,"보통"],[360,"크게"],[520,"아주 크게"]];
+ list.forEach(x=>{
+  const o=lb[x.id]||{},w=+o.w||12,h=+o.h||0,hide=+o.hide||0;
+  const wr=document.createElement("div");wr.className="lb112";wr.style.gridColumn="span "+w;
+  if(hide&&!edit)wr.style.display="none";if(hide&&edit)wr.style.opacity=".4";
+  if(edit)wr.insertAdjacentHTML("beforeend",`<div class="lay112bar"><b>${E(LAYN[x.id.split("_")[0]]||"기타 칸")}</b><button onclick="X112.layMv('${x.id}',-1)">▲</button><button onclick="X112.layMv('${x.id}',1)">▼</button><select onchange="X112.layW('${x.id}',this.value)">${WO.map(a=>`<option value="${a[0]}" ${w===a[0]?"selected":""}>너비 ${a[1]}</option>`).join("")}</select><select onchange="X112.layH('${x.id}',this.value)">${HO.map(a=>`<option value="${a[0]}" ${h===a[0]?"selected":""}>높이 ${a[1]}</option>`).join("")}</select><button onclick="X112.layHide('${x.id}')">${hide?"👁‍🗨 보이기":"👁 숨기기"}</button></div>`);
+  const bx=document.createElement("div");bx.className="lbx";if(h){bx.style.maxHeight=h+"px";bx.style.overflow="auto"}
+  bx.appendChild(x.el);wr.appendChild(bx);g.appendChild(wr)})}
+function layCur(){return[].slice.call(document.querySelectorAll("#hg112>.lb112")).map(w=>{const b=w.querySelector(".lay112bar button");return b?(b.getAttribute("onclick").match(/'([^']+)'/)||[])[1]:null}).filter(Boolean)}
+function layB(id){const l=X().lay=X().lay||{on:1};l.b=l.b||{};l.b[id]=l.b[id]||{};return l.b[id]}
+
+Object.assign(W.X112,{
+ edOpen(id){edStart(id);view="x112med";ren()},
+ edTool(t){if(ED){ED.tool=t;ren()}},edTile(c){if(ED){ED.tile=c;ren()}},edKind(k){if(ED){ED.ok=k;ren()}},edVV(v){if(ED)ED.vv=v},edZn(n){if(ED){ED.zn=n;ren()}},
+ edZAdd(){const n=(document.getElementById("edzn").value||"").trim();if(!n||!ED)return;if(!ED.z[n]){const w=ED.m[0].length,h=ED.m.length;ED.z[n]=[1,1,Math.max(1,w-2),Math.max(1,h-2)];ED.zl[n]=n}ED.zn=n;ren()},
+ edZDel(){if(!ED)return;if(Object.keys(ED.z).length<=1){toast("구역은 최소 1개가 필요합니다.");return}delete ED.z[ED.zn];delete ED.zl[ED.zn];ED.zn=Object.keys(ED.z)[0];ren()},
+ edSize(){if(!ED)return;const w=Math.max(10,Math.min(32,+document.getElementById("edw").value||ED.m[0].length)),h=Math.max(7,Math.min(20,+document.getElementById("edh").value||ED.m.length));
+  const nm=[];for(let y=0;y<h;y++){const r=[];for(let x=0;x<w;x++)r.push((ED.m[y]&&ED.m[y][x])||".");nm.push(r)}ED.m=nm;
+  ED.o=ED.o.filter(o=>o.x<w&&o.y<h);Object.keys(ED.z).forEach(k=>{const z=ED.z[k];ED.z[k]=[Math.min(z[0],w-2),Math.min(z[1],h-2),Math.min(z[2],w-2),Math.min(z[3],h-2)]});if(ED.sp[0]>=w||ED.sp[1]>=h)ED.sp=[1.5,1.5];ren()},
+ edBorder(){if(!ED)return;const w=ED.m[0].length,h=ED.m.length;for(let x=0;x<w;x++){ED.m[0][x]="#";ED.m[h-1][x]="#"}for(let y=0;y<h;y++){ED.m[y][0]="#";ED.m[y][w-1]="#"}ren()},
+ edFill(){if(!ED)return;if(!confirm("모든 칸을 바닥으로 비울까요?"))return;for(let y=0;y<ED.m.length;y++)for(let x=0;x<ED.m[0].length;x++)ED.m[y][x]=".";ED.o=[];ren()},
+ edSave(){
+  if(!ED)return;const rows=ED.m.map(r=>r.join(""));
+  const walk=[];ED.m.forEach((r,y)=>r.forEach((c,x)=>{if(WALK.indexOf(c)>=0)walk.push([x,y])}));
+  if(!walk.length){toast("걸어 다닐 수 있는 바닥이 필요합니다.");return}
+  let sx=Math.floor(ED.sp[0]),sy=Math.floor(ED.sp[1]);
+  if(!(ED.m[sy]&&WALK.indexOf(ED.m[sy][sx])>=0)){let b=walk[0],bd=1e9;walk.forEach(p=>{const d=Math.hypot(p[0]-sx,p[1]-sy);if(d<bd){bd=d;b=p}});ED.sp=[b[0]+.5,b[1]+.5]}
+  const x=X();x.maps=x.maps||{};x.maps[ED.id]={m:rows,o:ED.o,z:ED.z,zl:ED.zl,sp:ED.sp};save();MW.sig=null;toast("맵을 저장했습니다.");view="x112adm";ren()},
+ edReset(){if(!ED||!confirm("이 장면을 기본 맵으로 되돌릴까요?"))return;const x=X();if(x.maps)delete x.maps[ED.id];save();MW.sig=null;edStart(ED.id);ren()},
+ edCancel(){ED=null;view="x112adm";ren()},
+ locSet(p,k,v){const x=X();x.locmap=x.locmap||{};if(k==="f"){if(!v)delete x.locmap[p];else x.locmap[p]={f:v,z:"all"}}else if(x.locmap[p])x.locmap[p].z=v;save();MW.sig=null;ren()},
+ layEdit(on){ST.layEdit=!!on;if(on){const l=X().lay=X().lay||{};l.on=1;if(!l.b)l.b={};save()}ren()},
+ layOff(){if(!confirm("메인 화면을 원래 배치로 되돌릴까요?"))return;X().lay={};save();ST.layEdit=false;ren()},
+ layMv(id,d){const a=layCur();const i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;const t=a[i];a[i]=a[j];a[j]=t;const l=X().lay=X().lay||{on:1};l.ord=a;save();ren()},
+ layW(id,v){layB(id).w=+v;save();ren()},layH(id,v){layB(id).h=+v;save();ren()},layHide(id){const o=layB(id);o.hide=o.hide?0:1;save();ren()}
+});
+
+/* 관리자 허브 카드 */
+function adm115HTML(){
+ const x=X(),fl=x.floors;
+ const places=[];D.chars.forEach(c=>(c.sch||[]).forEach(e=>{if(e&&e.l&&places.indexOf(e.l)<0)places.push(e.l)}));Object.keys(LOCDEF).forEach(k=>{if(places.indexOf(k)<0)places.push(k)});
+ const lm=x.locmap||{};
+ let h=`<div class="card"><h3>🗺 월드 맵 편집</h3><div class="mu">층과 사택의 벽·책상·시설을 직접 칠하고, 시설을 눌렀을 때 열릴 메뉴와 요원이 돌아다닐 구역을 정합니다.</div><div class="x112row">${fl.map(f=>`<button onclick="X112.edOpen('${f.id}')">${E(f.lb)} ${E(f.n)}${(x.maps||{})[f.id]?" ✎":""}</button>`).join("")}<button onclick="X112.edOpen('dorm')">🏠 사택 복도${(x.maps||{}).dorm?" ✎":""}</button></div><div class="mu">✎ 표시는 직접 편집한 장면입니다.</div></div>`;
+ h+=`<div class="card"><h3>📍 일정 장소 ↔ 월드 위치</h3><div class="mu">요원의 인물 일정에 적힌 장소가 월드의 어느 층·구역인지 정합니다. 비워 두면 기본 위치(카페는 카페층, 정원은 1층 등)를 씁니다.</div>${places.map(p=>{const r=lm[p],f=r&&flOf(r.f)?flOf(r.f):null,tp=f?tpFor(f.id):null;
+  return`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><b style="width:70px">${E(p)}</b><select style="width:auto" onchange="X112.locSet('${E(p)}','f',this.value)"><option value="">(기본)</option>${fl.map(a=>`<option value="${a.id}" ${f&&f.id===a.id?"selected":""}>${E(a.lb)} ${E(a.n)}</option>`).join("")}</select>${tp?`<select style="width:auto" onchange="X112.locSet('${E(p)}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${E(z)}" ${r.z===z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select>`:""}</div>`}).join("")}</div>`;
+ return h}
+
 /* 스타일 */
 const css=`
 .x112row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
@@ -10148,8 +10345,8 @@ canvas.w112{width:100%;display:block;image-rendering:pixelated;border-radius:8px
 .idph{width:150px;height:188px;margin:0 auto;border:3px solid #1b2430;border-radius:6px;overflow:hidden;background:#dfe6ee}.idph img{width:100%;height:100%;object-fit:cover;display:block}
 .idn{font-size:22px;font-weight:800;margin-top:8px}.idcn{font:12px monospace;color:#667085}.idcn b{color:#1b2430}.idr{font-size:13px;margin-top:2px}.ide{font:700 12px monospace;color:#445;margin-top:2px}
 .idbc{margin:8px 24px 0}.idbn{font:11px monospace;letter-spacing:3px;color:#445}
-.x112px{display:flex;gap:14px;flex-wrap:wrap}.x112px .pv{text-align:center;background:#dfe6ee;border-radius:10px;padding:8px}.x112px .ct{flex:1;min-width:220px}
-.x112sw{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:3px 0 6px}.x112sw button{width:26px;height:26px;min-width:0;min-height:0;flex:none;margin:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #667085}.x112px label{display:block}.x112sw input{width:34px;height:28px;padding:0}
+.x112px{display:flex;gap:14px;flex-wrap:wrap}.x112px .pxpv{text-align:center;background:#dfe6ee;border-radius:10px;padding:8px}.x112px .pxct{flex:1;min-width:220px}
+.x112sw{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:3px 0 6px}.x112sw button{width:26px !important;height:26px !important;min-width:0 !important;min-height:0 !important;flex:none;margin:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #667085}.x112px label{display:block}.x112sw input{width:34px;height:28px;padding:0}
 #hb112{display:inline-flex;gap:6px}#hb112 button{padding:6px 10px}
 #pn112{position:fixed;left:8px;top:64px;z-index:99980;width:min(92vw,340px);max-height:70vh;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
 .md112{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}.md112 .box{background:var(--card);color:var(--tx);border-radius:14px;padding:14px;width:min(94vw,380px);max-height:88vh;overflow:auto}
@@ -10161,6 +10358,10 @@ canvas.w112{width:100%;display:block;image-rendering:pixelated;border-radius:8px
 .elv.open .dl{transform:translateX(-100%)}.elv.open .dr{transform:translateX(100%)}
 .rb112{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;font-weight:700;text-align:center;margin-left:4px;padding:0 4px;animation:rbp112 1.6s infinite}@keyframes rbp112{0%,100%{box-shadow:0 0 0 0 rgba(229,57,53,.55)}50%{box-shadow:0 0 0 6px rgba(229,57,53,0)}}
 button[onclick^="mpQ=null"] .rb112{position:absolute;top:-9px;right:-9px;margin:0}.bc112{margin:10px 2px 2px;font-weight:600}.bdg112{background:#e0e7ff;color:#3730a3;border-radius:8px;padding:0 6px;font-size:11px}
+.hg112,#hg112{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:start;margin:6px 0}
+#hg112>.lb112{min-width:0}#hg112>.lb112>.lbx>*{margin-top:0}
+.lay112bar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:#1e3a8a;color:#fff;border-radius:8px 8px 0 0;padding:4px 6px;font-size:12px}.lay112bar button,.lay112bar select{padding:2px 6px;min-height:0;font-size:12px;width:auto}
+@media(max-width:700px){#hg112>.lb112{grid-column:span 12 !important}}
 .dp112{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}.dp112 span{display:inline-flex;flex-direction:column;gap:6px}.dp112 button{min-width:48px;min-height:44px;touch-action:none;user-select:none}
 .vlog summary{font-size:18px;padding:6px 2px;cursor:pointer;list-style:none}.vlog summary::-webkit-details-marker{display:none}.vlog summary::before{content:"▸ "}.vlog[open] summary::before{content:"▾ "}.vlog .vl p{margin:6px 0;line-height:1.6}
 .new112{background:#e53935;color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;vertical-align:middle}.dot112{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-left:3px;vertical-align:top}
