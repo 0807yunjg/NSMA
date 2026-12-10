@@ -9694,15 +9694,18 @@ function admView(){
  <label class="mu">화면 너비</label><select onchange="X112.thD('mw',this.value)">${[["","기본"],["620","좁게"],["900","넓게"],["1200","아주 넓게"],["1560","최대"]].map(o=>`<option value="${o[0]}" ${String(th.mw||"")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  <label><input type="checkbox" style="width:auto" ${+th.noanim?"checked":""} onchange="X112.thD('noanim',this.checked?1:0)"> 애니메이션 줄이기 (기본)</label><br>
  <label><input type="checkbox" style="width:auto" ${+th.ulock?"checked":""} onchange="X112.thD('ulock',this.checked?1:0)"> 유저가 화면 설정을 바꾸지 못하게 고정</label></div>`;
+ h+=tmCardsHTML();
  h+=adm115HTML();
  h+=rgAdmHTML();
+ h+=rgImgAdmHTML();
+ h+=emgAdmHTML();
  h+=`<div class="card"><h3>🔤 내 폰트 · 🔔 효과음 파일</h3><div class="mu">폰트 파일(woff2·ttf·otf)을 GitHub 저장소에 올린 뒤 이름과 경로(예: fonts/my.woff2)를 등록하면 글씨체 목록에 나타납니다.</div>
  <input id="fnN" placeholder="폰트 이름 (예: 서령체)"><input id="fnU" placeholder="파일 경로 (예: fonts/seoryeong.woff2)"><button class="pri" onclick="X112.fontAdd()">폰트 추가</button>
  ${(x.fonts||[]).map((f,i)=>`<div class="x112row"><b style="font-family:'${E(f.n)}'">${E(f.n)}</b><span class="mu">${E(f.url)}</span><button onclick="X112.fontDel(${i})">삭제</button></div>`).join("")}
  <h4 style="margin:10px 0 4px">효과음 파일 (비우면 기본 소리)</h4>
  ${[["btn","엘리베이터 버튼 소리"],["ding","엘리베이터 도착 소리"]].map(o=>`<div class="x112row"><span style="width:140px;font-size:13px">${o[1]}</span><input style="flex:1" value="${E((x.sfx||{})[o[0]]||"")}" placeholder="예: sfx/button.mp3" onchange="X112.sfxSet('${o[0]}',this.value)"><button onclick="X112.sfxTest('${o[0]}')">▶</button></div>`).join("")}</div>`;
  h+=`<div class="card"><h3>🏢 청사 층·방</h3><div class="mu">방의 위치는 12×4칸 구조도 위의 칸 좌표입니다 (x 0~11, y 0~3, 가로·세로 칸 수). 방 종류에 따라 픽셀 맵 모양이 정해집니다.</div>
- ${x.floors.map((f,fi)=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:70px" value="${E(f.lb)}" onchange="X112.flSet(${fi},'lb',this.value)"><input style="flex:1" value="${E(f.n)}" onchange="X112.flSet(${fi},'n',this.value)"><select style="width:auto" title="지도 모양" onchange="X112.flSet(${fi},'sc',this.value)">${TPLN.map(o=>`<option value="${o[0]}" ${tplOf(f)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><button onclick="X112.flMove(${fi},-1)">▲</button><button onclick="X112.flMove(${fi},1)">▼</button><button onclick="X112.flDel(${fi})">층 삭제</button></div>
+ ${x.floors.map((f,fi)=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:70px" value="${E(f.lb)}" onchange="X112.flSet(${fi},'lb',this.value)"><input style="flex:1" value="${E(f.n)}" onchange="X112.flSet(${fi},'n',this.value)"><select style="width:auto" title="지도 모양" onchange="X112.flSet(${fi},'sc',this.value)">${TPLN.map(o=>`<option value="${o[0]}" ${tplOf(f)===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select><button onclick="X112.flMove(${fi},-1)">▲</button><button onclick="X112.flMove(${fi},1)">▼</button><button onclick="X112.flDup(${fi})">층 복제</button><button onclick="X112.flDel(${fi})">층 삭제</button></div>
  <input value="${E(f.ds||"")}" placeholder="층 설명" onchange="X112.flSet(${fi},'ds',this.value)"><input value="${E((f.dp||[]).join(", "))}" placeholder="이 층에서 일하는 부서 (쉼표로 구분)" onchange="X112.flSet(${fi},'dp',this.value)">
  ${f.rooms.map((r,ri)=>`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><input style="flex:1;min-width:110px" value="${E(r.n)}" onchange="X112.rmSet(${fi},${ri},'n',this.value)"><select style="width:auto" onchange="X112.rmSet(${fi},${ri},'t',this.value)">${[["office","사무실"],["lobby","로비"],["ward","병동·진료실"],["hall","복도·엘리베이터 홀"],["lounge","휴게실"],["archive","자료실·보관실"]].map(o=>`<option value="${o[0]}" ${r.t===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
  ${["x","y","w","h"].map(k=>`<input type="number" style="width:54px" title="${k}" value="${r[k]}" onchange="X112.rmSet(${fi},${ri},'${k}',this.value)">`).join("")}<input type="color" style="width:44px;padding:2px" value="${E(r.c||"#dddddd")}" onchange="X112.rmSet(${fi},${ri},'c',this.value)"><button onclick="X112.rmDel(${fi},${ri})">✕</button></div>`).join("")}
@@ -9811,11 +9814,11 @@ W.X112.fsAll=function(v){ST.fsAll=!!v;ren()};
 
 const _rn=render;
 render=function(){
- ST.fsR=0;_rn.apply(this,arguments);
+ ST.fsR=0;try{tmSync();emgNotify()}catch(e){console.error("tm",e)}_rn.apply(this,arguments);
  try{ensureBar();applyTheme();fsFilterDOM();applyLayout();mountAll();document.querySelectorAll("canvas[data-ed]").forEach(cv=>{if(!cv.__m&&ED){cv.__m=1;edBind(cv)}});try{mountMain()}catch(e){console.error("mw",e)}bgmTick();{const dd=document.querySelector("#hb112 .dot112");if(dd)dd.style.display=unseen()?"inline-block":"none"}if(ST.mod&&document.getElementById("md112"))modalFor(ST.mod,true);if(ST.pn==="bgm")showPanel("bgm");italicize(document.body)}catch(e){console.error("112",e)}};
 
 /* ================= 113차: 업데이트 내역·메인 월드·시설·스킨·폰트 등록 ================= */
-const CUR="v115";
+const CUR="v117";
 const VERS=[
  {v:"v113",d:"2026-12-03",t:[
   "업데이트 내역 창(📋)이 생겼습니다. 버전마다 새 기능이 줄 글로 정리되고, 버전별 칸을 접었다 펼 수 있습니다.",
@@ -9846,13 +9849,13 @@ const ZLAB={all:"전체",west:"서쪽",east:"동쪽",front:"정면 앞",desk:"�
 const EL={x:4,y:1.5,t:"elev",ic:"🛗",n:"엘리베이터"},PA_={x:6.5,y:1.5,t:"paper",ic:"📄",n:"층별 안내도"};
 const TPL={
  lobby:{m:["##################","#..EE.N..........#","#................#","#................#","#.P....CCCC...P..#","#................#","#..S..........S..#","#..S...,,,,,.....#","#......,,,,,.....#","#................#","########DD########"],
-  z:{all:[1,2,16,9],front:[5,5,12,9],west:[1,2,8,9],east:[9,2,16,9]},o:[EL,PA_,{x:9,y:4.5,t:"view",v:"bbs",ic:"📋",n:"민원·게시판"}],sp:[4.5,3.5]},
+  z:{all:[1,2,16,9],front:[5,5,12,9],west:[1,2,8,9],east:[9,2,16,9]},o:[EL,PA_,{x:9,y:4.5,t:"view",v:"bbs",ic:"📋",n:"민원·게시판",sl:["오전","점심","오후"]}],sp:[4.5,3.5]},
  office:{m:["##################","#..EE.N..........#","#................#","#.TT..TT..TT..TT.#","#.TT..TT..TT..TT.#","#................#","#.TT..TT..TT..TT.#","#.TT..TT..TT..TT.#","#.P............P.#","#................#","##################"],
   z:{all:[1,2,16,9],west:[1,2,8,9],east:[9,2,16,9]},o:[EL,PA_,{x:13.5,y:1.5,t:"view",v:"lounge",ic:"🛋",n:"휴게실"},{x:15.5,y:1.5,t:"view",v:"office",ic:"🗂",n:"부서 사무실"}],sp:[4.5,3]},
  cafe:{m:["##################","#..EE.N...CCCC...#","#................#","#.TT....TT....TT.#","#.TT....TT....TT.#","#................#","#.TT..TT..TT..TT.#","#.TT..TT..TT..TT.#","#.P............P.#","#................#","##################"],
-  z:{all:[1,2,16,9],cafe:[8,2,15,5],desk:[1,5,16,9]},o:[EL,PA_,{x:12,y:1.5,t:"cafe",ic:"☕",n:"직원 카페"},{x:16,y:2.5,t:"view",v:"office",ic:"🗂",n:"부서 사무실"}],sp:[4.5,3]},
+  z:{all:[1,2,16,9],cafe:[8,2,15,5],desk:[1,5,16,9]},o:[EL,PA_,{x:12,y:1.5,t:"cafe",ic:"☕",n:"직원 카페",sl:["오전","점심","오후"]},{x:16,y:2.5,t:"view",v:"office",ic:"🗂",n:"부서 사무실"}],sp:[4.5,3]},
  base:{m:["##################","#..EE.N..........#","#................#","#.CCCCCC.........#","#................#","#.HHH..HHH..HHH..#","#.HHH..HHH..HHH..#","#................#","#.HHH..HHH..HHH..#","#.P............P.#","##################"],
-  z:{all:[1,2,16,9],counter:[1,4,9,5]},o:[EL,PA_,{x:4.5,y:3.5,t:"eq",ic:"🎒",n:"장비 관리실"}],sp:[4.5,2.5]},
+  z:{all:[1,2,16,9],counter:[1,4,9,5]},o:[EL,PA_,{x:4.5,y:3.5,t:"eq",ic:"🎒",n:"장비 관리실",sl:["오전","오후"]}],sp:[4.5,2.5]},
  dorm:{m:MAPS.dorm,z:{all:[1,4,18,8]},o:[{x:6.5,y:5.5,t:"view",v:"lounge",ic:"🛋",n:"휴게실"},{x:9.5,y:5.5,t:"view",v:"shop",ic:"🛒",n:"상점"},{x:12.5,y:5.5,t:"view",v:"visit",ic:"🚪",n:"다른 부서 구경"},{x:15.5,y:5.5,t:"view",v:"cafe",ic:"☕",n:"출근 전 카페"}],sp:[9.5,7.5]}
 };
 const MW={key:null,sig:null,g:null,w:0,h:0,bg:null,acts:[],objs:[],p:{x:5,y:5,dir:"d",fr:0,ft:0,path:[]},cv:null,run:false,bub:null,keys:{},last:0,near:null,goal:null,fid:null};
@@ -9862,7 +9865,7 @@ function wzOf(c){
  const tp=tpFor(f?f.id:"f2");let z=w.z;if(!tp.z[z])z="all";return{f:f?f.id:"f2",z:z}}
 function sceneKey(){
  const ph=P.phase;
- if(ph==="work"){if(ST.lph!=="work")ST.cf="f2";ST.lph="work";if(!flOf(ST.cf))ST.cf=(X().floors.find(f=>tplOf(f)==="lobby")||X().floors[0]||{id:"f2"}).id;return"f:"+ST.cf}
+ if(ph==="work"){if(ST.lph!=="work")ST.cf="f2";ST.lph="work";if(!flOf(ST.cf))ST.cf=(X().floors.find(f=>tplOf(f)==="lobby")||X().floors[0]||{id:"f2"}).id;{const cl=emgFx().floors;if(cl.indexOf(ST.cf)>=0){const lb=X().floors.find(f=>tplOf(f)==="lobby"&&cl.indexOf(f.id)<0);if(lb)ST.cf=lb.id}}return"f:"+ST.cf}
  ST.lph=ph;return"dorm"}
 function sceneLabel(key){if(key==="dorm")return"🏠 사택 복도";const f=flOf(key.slice(2));return f?"🏢 "+f.lb+" · "+f.n:"🏢 청사"}
 function solid(x,y){const i=Math.floor(x),j=Math.floor(y);if(i<0||j<0||i>=MW.w||j>=MW.h)return true;return(BLK+"N").indexOf(MW.g[j][i])>=0}
@@ -9904,6 +9907,7 @@ function goView(v){
   if(["story","office","wlog","rz","op","au","ms","mh"].indexOf(v)>=0&&ph!=="work"){toast("근무 중에만 이용할 수 있습니다.");return}}
  go(v)}
 function actObj(o){
+ {const w=closedWhy(o);if(w){toast(w);return}}
  if(o.t==="elev")elevPanel();else if(o.t==="paper")guidePanel();else if(o.t==="cafe")modalFor("cafe");else if(o.t==="eq")modalFor("eq");else if(o.t==="view")goView(o.v)}
 function pathTo(tx,ty){const sx=Math.floor(MW.p.x),sy=Math.floor(MW.p.y);return bfs({w:MW.w,h:MW.h,g:MW.g},sx,sy,tx,ty)}
 function walkNear(x,y,rad,goal){
@@ -9954,7 +9958,7 @@ function mwFrame(now){
   MW.near=nearest();
   const g=cv.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(MW.bg,0,0);
   g.textBaseline="middle";g.textAlign="center";
-  MW.objs.forEach(o=>{g.font="26px serif";g.fillStyle="#000";g.fillText(o.ic,o.x*T,o.y*T-4);
+  MW.objs.forEach(o=>{g.font="26px serif";g.fillStyle="#000";g.fillText(o.ic,o.x*T,o.y*T-4);if(isShut(o)){g.font="16px serif";g.fillText("🔒",o.x*T+14,o.y*T+10);g.font="26px serif"}
    if(MW.near&&MW.near.o===o){g.font="bold 13px sans-serif";const w=g.measureText(o.n).width+14;g.fillStyle="rgba(20,28,40,.85)";rr(g,o.x*T-w/2,o.y*T+14,w,20,8);g.fill();g.fillStyle="#fff";g.fillText(o.n,o.x*T,o.y*T+25)}});
   g.textBaseline="alphabetic";
   const all=MW.acts.map(a=>({a:a,me:false})).concat([{a:Object.assign({n:(typeof nick==="function"?nick():"나"),spec:meSpec()},p),me:true}]);
@@ -9969,12 +9973,12 @@ function mainWorldHTML(){
  if(ST.mwOff)return`<div class="x112row" data-blk="world"><button onclick="X112.mw(1)">🗺 월드 펴기</button></div>`;
  const key=sceneKey();
  return`<div class="card" data-blk="world" style="padding:6px"><div style="display:flex;align-items:center;gap:6px"><b style="flex:1">📍 ${E(sceneLabel(key))} <span class="mu">· 🕘 ${E(slot())}</span></b><button onclick="X112.mw(0)">접기</button></div>
- <canvas id="mw112" class="w112" tabindex="0"></canvas><div class="mu wi112" id="mwi">방향키·WASD로 이동 · F로 대화/열기 · 요원을 우클릭(모바일은 탭)하면 말풍선 · 시설 아이콘을 눌러 보세요.</div>
+ ${emgBannerHTML()}${timeBarHTML()}<canvas id="mw112" class="w112" tabindex="0"></canvas><div class="mu wi112" id="mwi">방향키·WASD로 이동 · F로 대화/열기 · 요원을 우클릭(모바일은 탭)하면 말풍선 · 시설 아이콘을 눌러 보세요.</div>
  <div class="dp112"><button data-k="l">◀</button><span><button data-k="u">▲</button><button data-k="d">▼</button></span><button data-k="r">▶</button><button data-f="1">F 대화·열기</button></div></div>`}
 function mountMain(){
  const cv=document.getElementById("mw112");
  if(!cv){MW.cv=null;return}
- const key=sceneKey(),sig=key+"|"+P.day+"|"+P.phase+"|"+slot()+"|"+D.chars.length+"|"+(isA()?1:0);
+ const key=sceneKey(),sig=key+"|"+P.day+"|"+P.phase+"|"+slot()+"|"+emgKey()+"|"+D.chars.length+"|"+(isA()?1:0);
  if(MW.sig!==sig||!MW.g){MW.sig=sig;enterScene(key)}
  MW.cv=cv;cv.width=MW.w*T;cv.height=MW.h*T;MW.acts.forEach(a=>{a.mk=markOf(a.c)});
  const pos=ev=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width;return[(ev.clientX-r.left)*s/T,(ev.clientY-r.top)*s/T]};
@@ -10011,13 +10015,13 @@ const sfx={btn(){playSfx("btn",()=>{tone(880,.07,"square",.07);tone(1170,.09,"sq
 /* 엘리베이터·안내도·카페·장비 */
 function elevPanel(){
  const fl=X().floors,cur=MW.fid,cf=flOf(cur);
- openModal(`<div class="elpn"><div class="elpd">${E(cf?cf.lb:"")}</div><div class="elbs">${fl.map(f=>`<button class="elb ${f.id===cur?"here":""}" onclick="X112.ride('${f.id}',this)" title="${E(f.n)}"><b>${E(f.lb)}</b></button>`).join("")}</div><div class="mu" style="text-align:center">가고 싶은 층 버튼을 누르세요.</div><div class="x112row" style="justify-content:center"><button onclick="X112.closeM()">닫기</button></div></div>`);
+ openModal(`<div class="elpn"><div class="elpd">${E(cf?cf.lb:"")}</div><div class="elbs">${fl.map(f=>`<button class="elb ${f.id===cur?"here":""}" onclick="X112.ride('${f.id}',this)" title="${E(f.n)}"><b>${E(f.lb)}${emgFx().floors.indexOf(f.id)>=0?"🔒":""}</b></button>`).join("")}</div><div class="mu" style="text-align:center">가고 싶은 층 버튼을 누르세요.</div><div class="x112row" style="justify-content:center"><button onclick="X112.closeM()">닫기</button></div></div>`);
  ST.mod=null}
 function guidePanel(){
  openModal(`<h3>📄 층별 안내도</h3>`+X().floors.map(f=>`<div class="card" style="margin:6px 0;padding:8px"><b>${E(f.lb)}</b> · ${E(f.n)}<div class="mu">${E(f.ds||"")}</div><div class="mu">${f.rooms.filter(r=>r.t!=="hall").map(r=>E(r.n)).join(" · ")}</div>${planSVG(f,false)}</div>`).join("")+`<div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`);ST.mod=null}
 function cafeHTML(){
- const it=D.cafe||[],msg=(typeof cafM==="string"&&cafM)?cafM:"";
- return`<h3>☕ 직원 카페</h3><div class="mu">보유 ${P.fen} fen</div>${msg?`<div class="card">${E(msg)}</div>`:""}`+it.map(x=>{let pr=x.p;try{if(typeof cafePrice==="function")pr=cafePrice(x)}catch(e){}return`<div class="card" style="margin:6px 0"><b>${E(x.n)}</b> <span class="mu">${pr}fen</span><div class="mu">${E(x.x||"")}</div><div class="x112row"><button class="pri" onclick="X112.cafe('${x.id}',1)">바로 먹기</button><button onclick="X112.cafe('${x.id}',0)">사 두기</button></div></div>`}).join("")+`<div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`}
+ const all=D.cafe||[],it=all.filter(x=>!Array.isArray(x.sl)||!x.sl.length||x.sl.indexOf(slot())>=0),lim=all.filter(x=>Array.isArray(x.sl)&&x.sl.length&&x.sl.indexOf(slot())<0),msg=(typeof cafM==="string"&&cafM)?cafM:"";
+ return`<h3>☕ 직원 카페</h3><div class="mu">보유 ${P.fen} fen</div>${msg?`<div class="card">${E(msg)}</div>`:""}`+it.map(x=>{let pr=x.p;try{if(typeof cafePrice==="function")pr=cafePrice(x)}catch(e){}return`<div class="card" style="margin:6px 0"><b>${E(x.n)}</b> <span class="mu">${pr}fen</span><div class="mu">${E(x.x||"")}</div><div class="x112row"><button class="pri" onclick="X112.cafe('${x.id}',1)">바로 먹기</button><button onclick="X112.cafe('${x.id}',0)">사 두기</button></div></div>`}).join("")+(lim.length?`<div class="mu">⏰ 지금(${E(slot())})은 팔지 않는 메뉴: ${lim.map(x=>E(x.n)+" ("+x.sl.join("·")+")").join(", ")}</div>`:"")+`<div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`}
 function eqHTML(){
  if(!isA()&&typeof unlocked==="function"&&!unlocked("eq"))return`<h3>🎒 장비 관리실</h3><div class="card">아직 이용할 수 없습니다.</div><div class="x112row"><button onclick="X112.closeM()">닫기</button></div>`;
  let h="";try{h=PA.eq()}catch(e){h="<div class='card'>장비 목록을 불러오지 못했습니다.</div>"}
@@ -10046,14 +10050,14 @@ function wzHTML(c){
  const w=wzOf(c),fl=X().floors,f=flOf(w.f),tp=tpFor(w.f);
  return`<div class="card"><b>📍 ${E(c.n)}의 근무 구역</b><div class="mu">메인 월드에서 이 요원이 돌아다니는 층과 구역입니다. (지정하지 않으면 소속 부서의 층)</div>
  <select onchange="X112.wzSet('${c.id}','f',this.value)">${fl.map(x=>`<option value="${x.id}" ${x.id===w.f?"selected":""}>${E(x.lb)} · ${E(x.n)}</option>`).join("")}</select>
- <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select></div>`}
+ <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select>${twHTML(c)}</div>`}
 
 Object.assign(W.X112,{
  lo(v,o){ST.lo[v]=o},
  logAdd(){const v=(document.getElementById("lgV").value||"").trim(),t=(document.getElementById("lgT").value||"").split("\n").map(s=>s.trim()).filter(Boolean);if(!v||!t.length){toast("버전 이름과 내용을 넣어 주세요.");return}const x=X();x.log=x.log||[];x.log.unshift({v:v,d:new Date().toISOString().slice(0,10),t:t});save();ren()},
  logDel(i){const x=X();if(x.log){x.log.splice(i,1);save();ren()}},
  mw(on){ST.mwOff=!on;ren()},
- ride(fid,btn){const f=flOf(fid);if(!f)return;sfx.btn();btn.classList.add("lit");
+ ride(fid,btn){const f=flOf(fid);if(!f)return;if(emgFx().floors.indexOf(fid)>=0){sfx.btn();toast("🚨 비상 상황으로 "+f.lb+" 출입이 통제되었습니다.");return}sfx.btn();btn.classList.add("lit");
   if(fid===MW.fid){toast("이미 "+f.lb+"입니다.");return}
   setTimeout(()=>{closeModal();elev2(f.lb+" · "+f.n,()=>{ST.cf=fid;MW.sig=null;ren()})},380)},
  cafe(id,eat){try{cafeBuy(id,!!eat)}catch(e){}ren()},
@@ -10112,15 +10116,6 @@ function incRow(i,A){
  const bc=`<div class="mu bc112">📍 ${E(rn)} › ${E(i.g.t||"")} <span class="bdg112">${E(i.sl)}</span></div>`;
  if(A)return`<div class="card">${bc}<div class="mu">DAY ${i.g.day||"상시"}${i.s==="cases"&&i.g.d?" · "+E(i.g.d):""}</div><button onclick="go('${i.s==="cases"?"story":"admin"}')">${i.s==="cases"?"📁 사건 파일에서 열기·수정":"🛠 통합 편집에서 수정"}</button></div>`;
  return bc+i.h()}
-function incPanel(L){
- const A=isA();let sel=null,q=null;try{sel=mpR;q=mpQ}catch(e){}
- const R=D.mpr.find(r=>r.id===sel&&!r.pr);
- const items=R?L.filter(i=>{const r=regU(i.g);return r&&bigOf(r)===R.id&&(!q||r===q)}):L.filter(i=>!regU(i.g));
- const head=R?`${E(R.ic||"")} ${E(R.n)}${q?" › "+E(rgName(q)):""}의 사건·임무 (${items.length})`:`지역 미지정 사건·임무 (${items.length})`;
- if(!items.length){
-  if(!R)return"";
-  return`<div class="card"><b>📁 ${head}</b><div class="mu">${!A&&P.phase!=="work"?"사건·임무는 근무 중에만 지도에 표시됩니다.":"이 지역에서 처리할 사건·임무가 없습니다."}</div></div>`}
- return`<div class="card" style="border-left:4px solid #dc2626"><b>📁 ${head}</b><div class="mu">${A?"관리자 보기: 이 지역에 연결된 모든 사건·임무입니다.":"지도에서 바로 열어 처리할 수 있습니다. 임무 칸의 사건 파일과 같은 사건입니다."}</div></div>`+items.map(i=>incRow(i,A)).join("")}
 function mpMerge(h){
  if(typeof h!=="string")return h;
  const L=incList(),C=incCounts(L);
@@ -10132,7 +10127,7 @@ function mpMerge(h){
 function rgAdmHTML(){
  const opt=v=>`<option value="">(자동·미지정)</option>`+D.mpr.map(r=>`<option value="${r.id}" ${v===r.id?"selected":""}>${E((r.pr?rgName(r.pr)+" › ":"")+r.n)}</option>`).join("");
  const rows=MSRC.map(s=>(D[s[0]]||[]).map(g=>{const auto=!g.rg?regOf(g):"";
-  return`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><span style="flex:1;min-width:130px"><b>${E(g.t||"")}</b> <span class="mu">${E(s[1])} · DAY ${g.day||"상시"}</span>${auto?`<br><span class="mu">자동: ${E(rgName(auto))}</span>`:""}</span><select style="width:auto;max-width:50%" onchange="X112.rgSet('${s[0]}','${g.id}',this.value)">${opt(g.rg||"")}</select></div>`}).join("")).join("");
+  return`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><span style="flex:1;min-width:130px"><b>${E(g.t||"")}</b> <span class="mu">${E(s[1])} · DAY ${g.day||"상시"}</span>${auto?`<br><span class="mu">자동: ${E(rgName(auto))}</span>`:""}</span><span class="mu">⏱</span><input type="number" step="0.5" min="0" max="12" style="width:54px" placeholder="${costOf(s[0],g)}" value="${g.tu!=null?g.tu:""}" onchange="X112.tuSet('${s[0]}','${g.id}',this.value)"><select style="width:auto;max-width:44%" onchange="X112.rgSet('${s[0]}','${g.id}',this.value)">${opt(g.rg||"")}</select></div>`}).join("")).join("");
  return`<div class="card"><h3>🗺 사건·임무 ↔ 지도 지역</h3><div class="mu">지역을 정하면 서령국 지도의 그 지역에 알림 배지와 함께 나타납니다. 비워 두면 제목에 지역 이름이 들어 있을 때(예: ‘서령시 강도 사건’) 자동으로 연결됩니다. 연결되지 않은 것은 지도의 ‘지역 미지정’ 칸에 나옵니다.</div><button onclick="X112.rgAuto()">🔎 제목에서 지역 자동 채우기</button>${rows||'<div class="mu">등록된 사건·임무가 없습니다.</div>'}</div>`}
 Object.assign(W.X112,{
  rgSet(s,id,v){const g=(D[s]||[]).find(x=>x.id===id);if(!g)return;if(v)g.rg=v;else delete g.rg;save()},
@@ -10164,6 +10159,8 @@ function locPlace(l){
  for(const k of Object.keys(LOCDEF)){if(l.indexOf(k)>=0){const f=X().floors.find(x=>tplOf(x)===LOCDEF[k][0]);if(f)return{f:f.id,z:LOCDEF[k][1]}}}
  return null}
 function placeOf(c){
+ if(Array.isArray(c.tw)&&c.tw.length&&c.tw.indexOf(slot())<0)return null;
+ if(emgFx().evac){const lb=X().floors.find(f=>tplOf(f)==="lobby");if(lb){const tp=tpFor(lb.id);return{f:lb.id,z:tp.z.front?"front":"all"}}}
  let l="";try{l=String(loc_(c)||"")}catch(e){}
  if(l==="휴무")return null;
  const p=l&&locPlace(l);
@@ -10184,14 +10181,14 @@ function tintFx(g){
 function ctxList(){
  const a=CTX.slice(),fl=X().floors;
  fl.forEach(f=>a.push(["fl:"+f.id,"🏢 "+f.lb+" "+f.n]));
- a.push(["fac:cafe","☕ 카페 이용 중"],["fac:eq","🎒 장비 관리실 이용 중"]);
+ a.push(["fac:cafe","☕ 카페 이용 중"],["fac:eq","🎒 장비 관리실 이용 중"],["emg","🚨 비상 상황"]);
  return a}
 function ctxChain(){
  if(typeof mode==="undefined"||!mode)return["login"];
  const v=view,ph=P&&P.phase,base=ph==="work"?"work":ph==="off"?"off":"pre";
  if(v==="fs84")return["fest",base];
  if(v==="x112dorm")return["dorm",base];
- if(/^x112(map|fl|rm)$/.test(v))return["map",base];
+ if(/^x112(map|fl|rm)$|^x117pl$/.test(v))return["map",base];
  if(["rz","op","au","mh","ms"].indexOf(v)>=0)return["game",base];
  if(v==="lounge"||v==="cafe"||v==="story")return[v,base];
  if(v==="home"){
@@ -10201,6 +10198,7 @@ function ctxChain(){
    ch.push(base);return ch}}catch(e){}}
  return[base]}
 
+{const _cc=ctxChain;ctxChain=function(){const c=_cc();try{return emgNow().length?["emg"].concat(c):c}catch(e){return c}}}
 /* ---------- 월드 맵 편집기 ---------- */
 const TILEP=[["#","벽"],[".","바닥"],[",","카펫"],["T","책상"],["P","화분"],["B","침대"],["S","소파"],["C","카운터"],["E","엘리베이터"],["N","안내도(벽)"],["H","서가"],["K","노점"],["L","등롱"],["W","물"],["Z","무대"],["G","잔디"],["D","문턱"]];
 const VIEWS=[["lounge","🛋","휴게실"],["office","🗂","부서 사무실"],["shop","🛒","상점"],["visit","🚪","다른 부서 구경"],["bbs","📋","민원·게시판"],["story","📁","사건 파일"],["mp","🗺","서령국 지도"],["grow","🪪","요원 관리"],["cafe","☕","출근 전 카페"]];
@@ -10208,20 +10206,20 @@ const OBJK=[["elev","🛗","엘리베이터"],["paper","📄","층별 안내도"
 let ED=null;
 function edStart(id){
  const tp=tpFor(id);
- ED={id:id,m:tp.m.map(r=>r.split("")),o:JSON.parse(JSON.stringify(tp.o)),z:JSON.parse(JSON.stringify(tp.z)),zl:Object.assign({},tp.zl||{}),sp:tp.sp.slice(),tool:"tile",tile:"#",ok:"elev",vv:"lounge",zn:Object.keys(tp.z)[0]||"all",drag:null,painting:false}}
+ ED={id:id,m:tp.m.map(r=>r.split("")),o:JSON.parse(JSON.stringify(tp.o)),z:JSON.parse(JSON.stringify(tp.z)),zl:Object.assign({},tp.zl||{}),sp:tp.sp.slice(),tool:"tile",tile:"#",ok:"elev",vv:"lounge",zn:Object.keys(tp.z)[0]||"all",drag:null,painting:false,hist:[],fut:[]}}
 function sceneName(id){if(id==="dorm")return"사택 복도";const f=flOf(id);return f?f.lb+" · "+f.n:id}
 function edView(){
  if(!isA())return nav()+'<div class="card">관리자만 볼 수 있습니다.</div>';
  if(!ED)return nav()+'<div class="card">편집할 장면을 먼저 고르세요. (112 관리 → 월드 맵 편집)</div>';
  const tools=[["tile","🖌 타일"],["obj","📍 시설"],["sp","🚩 시작 위치"],["zone","🟦 요원 구역"],["del","🗑 시설 지우기"]];
  let h=nav()+`<h3>🗺 월드 맵 편집 — ${E(sceneName(ED.id))}</h3><div class="mu">그림 위를 눌러 칠하세요. 칠한 결과는 [저장]을 눌러야 게임에 반영됩니다.</div>
- <div class="x112row">${tools.map(t=>`<button class="${ED.tool===t[0]?"pri":""}" onclick="X112.edTool('${t[0]}')">${t[1]}</button>`).join("")}</div>`;
+ <div class="x112row">${tools.map(t=>`<button class="${ED.tool===t[0]?"pri":""}" onclick="X112.edTool('${t[0]}')">${t[1]}</button>`).join("")}<button ${ED.hist&&ED.hist.length?"":"disabled"} onclick="X112.edUndo()">↶ 실행 취소</button><button ${ED.fut&&ED.fut.length?"":"disabled"} onclick="X112.edRedo()">↷ 다시 실행</button></div>`;
  if(ED.tool==="tile")h+=`<div class="x112row">${TILEP.map(t=>`<button class="${ED.tile===t[0]?"pri":""}" onclick="X112.edTile('${t[0]}')">${t[1]}</button>`).join("")}</div>`;
- if(ED.tool==="obj")h+=`<div class="x112row"><select onchange="X112.edKind(this.value)">${OBJK.map(o=>`<option value="${o[0]}" ${ED.ok===o[0]?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select>${ED.ok==="view"?`<select onchange="X112.edVV(this.value)">${VIEWS.map(o=>`<option value="${o[0]}" ${ED.vv===o[0]?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select>`:""}</div><div class="mu">시설을 놓을 칸을 누르세요. 엘리베이터·안내도는 벽 쪽 칸에 놓으면 보기 좋습니다.</div>`;
+ if(ED.tool==="obj")h+=`<div class="x112row"><select onchange="X112.edKind(this.value)">${OBJK.map(o=>`<option value="${o[0]}" ${ED.ok===o[0]?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select>${ED.ok==="view"?`<select onchange="X112.edVV(this.value)">${VIEWS.map(o=>`<option value="${o[0]}" ${ED.vv===o[0]?"selected":""}>${o[1]} ${o[2]}</option>`).join("")}</select>`:""}</div><div class="x112row"><span class="mu">운영 시간 (모두 해제 = 항상)</span>${["오전","점심","오후","야근"].map(s=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(ED.sl||[]).indexOf(s)>=0?"checked":""} onchange="X112.edSl('${s}',this.checked)"> ${s}</label>`).join("")}</div><div class="mu">시설을 놓을 칸을 누르세요. 엘리베이터·안내도는 벽 쪽 칸에 놓으면 보기 좋습니다.</div>`;
  if(ED.tool==="zone")h+=`<div class="x112row"><select onchange="X112.edZn(this.value)">${Object.keys(ED.z).map(k=>`<option value="${E(k)}" ${ED.zn===k?"selected":""}>${E(ED.zl[k]||ZLAB[k]||k)}</option>`).join("")}</select><button onclick="X112.edZDel()">구역 삭제</button></div><div class="x112row"><input id="edzn" placeholder="새 구역 이름" style="flex:1"><button onclick="X112.edZAdd()">구역 추가</button></div><div class="mu">구역을 고른 뒤 그림 위를 끌어서 영역을 정하세요. 이 영역 안에서 요원이 돌아다닙니다.</div>`;
  h+=`<div class="card" style="padding:6px"><canvas data-ed="1" width="${ED.m[0].length*48}" height="${ED.m.length*48}" style="width:100%;display:block;touch-action:none;cursor:crosshair;background:#222;border-radius:6px"></canvas></div>
  <div class="x112row"><span class="mu">가로</span><input id="edw" type="number" min="10" max="32" value="${ED.m[0].length}" style="width:64px"><span class="mu">세로</span><input id="edh" type="number" min="7" max="20" value="${ED.m.length}" style="width:64px"><button onclick="X112.edSize()">크기 적용</button><button onclick="X112.edBorder()">외벽 두르기</button><button onclick="X112.edFill()">바닥으로 비우기</button></div>
- <div class="x112row"><button class="pri" onclick="X112.edSave()">💾 저장</button><button onclick="X112.edReset()">↺ 기본 맵으로 되돌리기</button><button onclick="X112.edCancel()">닫기</button></div>`;
+ ${edCloneRow()}<div class="x112row"><button class="pri" onclick="X112.edSave()">💾 저장</button><button onclick="X112.edReset()">↺ 기본 맵으로 되돌리기</button><button onclick="X112.edCancel()">닫기</button></div>`;
  return h}
 B.x112med=edView;
 function edDraw(cv){
@@ -10244,11 +10242,11 @@ function edBind(cv){
   else if(first&&ED.tool==="obj"){
    const k=ED.ok,def=OBJK.find(o=>o[0]===k),vw=VIEWS.find(o=>o[0]===ED.vv),cx=x+.5,cy=y+.5;
    ED.o=ED.o.filter(o=>!(Math.abs(o.x-cx)<.6&&Math.abs(o.y-cy)<.6));
-   const ob={x:cx,y:cy,t:k,ic:k==="view"?vw[1]:def[1],n:k==="view"?vw[2]:def[2]};if(k==="view")ob.v=ED.vv;ED.o.push(ob);edDraw(cv)}
+   const ob={x:cx,y:cy,t:k,ic:k==="view"?vw[1]:def[1],n:k==="view"?vw[2]:def[2]};if(k==="view")ob.v=ED.vv;if(ED.sl&&ED.sl.length)ob.sl=ED.sl.slice();ED.o.push(ob);edDraw(cv)}
   else if(first&&ED.tool==="sp"){ED.sp=[x+.5,y+.5];edDraw(cv)}
   else if(first&&ED.tool==="del"){let best=-1,bd=1;ED.o.forEach((o,i)=>{const d=Math.hypot(o.x-p[0],o.y-p[1]);if(d<bd){bd=d;best=i}});if(best>=0){ED.o.splice(best,1);edDraw(cv)}}
   else if(ED.tool==="zone"){if(first)ED.drag=[x,y,x,y];else if(ED.drag){ED.drag[2]=x;ED.drag[3]=y}edDraw(cv)}};
- cv.addEventListener("pointerdown",e=>{e.preventDefault();ED.painting=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}act(e,true)});
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();edPush();ED.painting=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}act(e,true)});
  cv.addEventListener("pointermove",e=>{if(ED.painting)act(e,false)});
  const up=()=>{if(!ED.painting)return;ED.painting=false;
   if(ED.tool==="zone"&&ED.drag){const d=ED.drag;ED.z[ED.zn]=[Math.min(d[0],d[2]),Math.min(d[1],d[3]),Math.max(d[0],d[2]),Math.max(d[1],d[3])];ED.drag=null;edDraw(cv)}};
@@ -10298,13 +10296,13 @@ function layB(id){const l=X().lay=X().lay||{on:1};l.b=l.b||{};l.b[id]=l.b[id]||{
 Object.assign(W.X112,{
  edOpen(id){edStart(id);view="x112med";ren()},
  edTool(t){if(ED){ED.tool=t;ren()}},edTile(c){if(ED){ED.tile=c;ren()}},edKind(k){if(ED){ED.ok=k;ren()}},edVV(v){if(ED)ED.vv=v},edZn(n){if(ED){ED.zn=n;ren()}},
- edZAdd(){const n=(document.getElementById("edzn").value||"").trim();if(!n||!ED)return;if(!ED.z[n]){const w=ED.m[0].length,h=ED.m.length;ED.z[n]=[1,1,Math.max(1,w-2),Math.max(1,h-2)];ED.zl[n]=n}ED.zn=n;ren()},
- edZDel(){if(!ED)return;if(Object.keys(ED.z).length<=1){toast("구역은 최소 1개가 필요합니다.");return}delete ED.z[ED.zn];delete ED.zl[ED.zn];ED.zn=Object.keys(ED.z)[0];ren()},
- edSize(){if(!ED)return;const w=Math.max(10,Math.min(32,+document.getElementById("edw").value||ED.m[0].length)),h=Math.max(7,Math.min(20,+document.getElementById("edh").value||ED.m.length));
+ edZAdd(){const n=(document.getElementById("edzn").value||"").trim();if(!n||!ED)return;edPush();if(!ED.z[n]){const w=ED.m[0].length,h=ED.m.length;ED.z[n]=[1,1,Math.max(1,w-2),Math.max(1,h-2)];ED.zl[n]=n}ED.zn=n;ren()},
+ edZDel(){if(!ED)return;if(Object.keys(ED.z).length<=1){toast("구역은 최소 1개가 필요합니다.");return}edPush();delete ED.z[ED.zn];delete ED.zl[ED.zn];ED.zn=Object.keys(ED.z)[0];ren()},
+ edSize(){if(!ED)return;edPush();const w=Math.max(10,Math.min(32,+document.getElementById("edw").value||ED.m[0].length)),h=Math.max(7,Math.min(20,+document.getElementById("edh").value||ED.m.length));
   const nm=[];for(let y=0;y<h;y++){const r=[];for(let x=0;x<w;x++)r.push((ED.m[y]&&ED.m[y][x])||".");nm.push(r)}ED.m=nm;
   ED.o=ED.o.filter(o=>o.x<w&&o.y<h);Object.keys(ED.z).forEach(k=>{const z=ED.z[k];ED.z[k]=[Math.min(z[0],w-2),Math.min(z[1],h-2),Math.min(z[2],w-2),Math.min(z[3],h-2)]});if(ED.sp[0]>=w||ED.sp[1]>=h)ED.sp=[1.5,1.5];ren()},
- edBorder(){if(!ED)return;const w=ED.m[0].length,h=ED.m.length;for(let x=0;x<w;x++){ED.m[0][x]="#";ED.m[h-1][x]="#"}for(let y=0;y<h;y++){ED.m[y][0]="#";ED.m[y][w-1]="#"}ren()},
- edFill(){if(!ED)return;if(!confirm("모든 칸을 바닥으로 비울까요?"))return;for(let y=0;y<ED.m.length;y++)for(let x=0;x<ED.m[0].length;x++)ED.m[y][x]=".";ED.o=[];ren()},
+ edBorder(){if(!ED)return;edPush();const w=ED.m[0].length,h=ED.m.length;for(let x=0;x<w;x++){ED.m[0][x]="#";ED.m[h-1][x]="#"}for(let y=0;y<h;y++){ED.m[y][0]="#";ED.m[y][w-1]="#"}ren()},
+ edFill(){if(!ED)return;if(!confirm("모든 칸을 바닥으로 비울까요?"))return;edPush();for(let y=0;y<ED.m.length;y++)for(let x=0;x<ED.m[0].length;x++)ED.m[y][x]=".";ED.o=[];ren()},
  edSave(){
   if(!ED)return;const rows=ED.m.map(r=>r.join(""));
   const walk=[];ED.m.forEach((r,y)=>r.forEach((c,x)=>{if(WALK.indexOf(c)>=0)walk.push([x,y])}));
@@ -10330,6 +10328,273 @@ function adm115HTML(){
  h+=`<div class="card"><h3>📍 일정 장소 ↔ 월드 위치</h3><div class="mu">요원의 인물 일정에 적힌 장소가 월드의 어느 층·구역인지 정합니다. 비워 두면 기본 위치(카페는 카페층, 정원은 1층 등)를 씁니다.</div>${places.map(p=>{const r=lm[p],f=r&&flOf(r.f)?flOf(r.f):null,tp=f?tpFor(f.id):null;
   return`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><b style="width:70px">${E(p)}</b><select style="width:auto" onchange="X112.locSet('${E(p)}','f',this.value)"><option value="">(기본)</option>${fl.map(a=>`<option value="${a.id}" ${f&&f.id===a.id?"selected":""}>${E(a.lb)} ${E(a.n)}</option>`).join("")}</select>${tp?`<select style="width:auto" onchange="X112.locSet('${E(p)}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${E(z)}" ${r.z===z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select>`:""}</div>`}).join("")}</div>`;
  return h}
+
+/* ================= 116차: 시간대 5칸·시간 소모·시간대 한정 요소 ================= */
+VERS.unshift({v:"v116",d:"2026-12-04",t:[
+ "하루가 아침 → 오전 → 점심 → 오후 → 야근 → 저녁 순서로 흐릅니다. 월드 위에 시간 막대(⏱ 사용 칸/전체 칸)가 표시됩니다.",
+ "임무마다 시간 소모량이 다릅니다. 소형 사건 1칸, 보통 사건 2칸, 작전 3칸처럼 정해져 있고, 임무 카드에 ⏱ 소요 시간이 표시됩니다. 관리자는 임무별로 직접 바꿀 수 있습니다.",
+ "면담, 우연한 만남, 동행 탐색, 치료, 문병을 하면 시간이 흐릅니다. 시간대가 바뀌면 알림이 뜹니다.",
+ "야근 시간대에는 시간이 흐를 때마다 피로도가 추가로 쌓입니다.",
+ "점심시간에는 일정이 없는 요원도 카페·탕비실·정원으로 모입니다. 인물 일정 편집에 ‘점심’, ‘야근’ 시간대가 추가되어 따로 정할 수 있습니다.",
+ "시설 운영 시간이 생겼습니다. 장비 관리실은 점심과 야근에 문을 닫고, 직원 카페는 야근에 닫습니다. 닫힌 시설에는 🔒가 표시됩니다. 맵 편집기에서 시설마다 운영 시간을 정할 수 있습니다.",
+ "시간대 한정 요소: 카페 메뉴(시간대별 판매), 인물(특정 시간대에만 월드에 등장), 조건 ‘시간:점심’(이벤트·편지·선톡 등 어디서든 사용 가능).",
+ "관리자: 112 관리의 ‘시간 설정’에서 시간대 경계, 임무별·행동별 소요 칸, 야근 피로를 바꿀 수 있고, 월드에서 시간을 직접 보내 보며 확인할 수 있습니다."]});
+
+/* ---------- 시간 설정 ---------- */
+SL.splice(0,SL.length,"아침","오전","점심","오후","야근","저녁");
+const TMD={cuts:[2,3,5],cost:{small:1,normal:2,big:3,rz:2,op:3,au:2,ms:1,mh:1,rv:2},act:{mn:1,lg:.5,enc:.5,acc:1,tr:1,vs:1},ot:3};
+const TMCN={small:"소형 사건",normal:"보통 사건",big:"대형 사건",rz:"추리 미니게임",op:"작전 미니게임",au:"감찰 미니게임",ms:"소형 임무",mh:"의료 치료",rv:"의료 대형 임무"};
+const TMAN={mn:"면담",lg:"휴게 대화",enc:"우연한 만남",acc:"동행 탐색",tr:"치료",vs:"문병"};
+function TM(){
+ const x=X();if(!x.time||typeof x.time!=="object")x.time={};const t=x.time;
+ if(!Array.isArray(t.cuts)||t.cuts.length!==3)t.cuts=TMD.cuts.slice();
+ t.cost=Object.assign({},TMD.cost,t.cost||{});t.act=Object.assign({},TMD.act,t.act||{});if(t.ot==null)t.ot=TMD.ot;return t}
+function ensureTm(){if(!P.tm||P.tm.d!==P.day)P.tm={d:P.day,tu:0,n:0};return P.tm}
+const tuNow=()=>(typeof P==="object"&&P&&P.tm&&P.tm.d===P.day)?+P.tm.tu||0:0;
+function tslot(){
+ if(typeof P!=="object"||!P)return"오전";
+ if(P.phase==="pre")return"아침";if(P.phase==="off")return"저녁";
+ const u=tuNow(),c=TM().cuts;return u<c[0]?"오전":u<c[1]?"점심":u<c[2]?"오후":"야근"}
+slot=function(){return tslot()};
+const _loc0=loc;
+loc=function(c){
+ const s=slot(),r=_loc0(c);if(r)return r;
+ if(s==="점심")return["카페","탕비실","정원"][hash(c.id+P.day)%3];
+ if(s==="야근"){let rr="",x=0;(c.sch||[]).forEach(e=>{if(e.s!=="오후")return;if(e.day==P.day){rr=e.l;x=1}else if(e.day==0&&!x)rr=e.l});return rr}
+ return r};
+function costOf(src,g){
+ if(g&&g.tu!=null&&g.tu!==""&&!isNaN(+g.tu))return +g.tu;
+ const t=TM();
+ if(src==="cases")return t.cost[g&&g.k==="big"?"big":g&&g.k==="small"?"small":"normal"];
+ return t.cost[src]||1}
+function spend(u,label){
+ if(!u||isA()||P.phase!=="work")return;
+ ensureTm();const before=slot();P.tm.tu=Math.round((P.tm.tu+u)*10)/10;const after=slot();
+ if(after==="야근"){const ot=+TM().ot||0;if(ot)P.ft=Math.min(100,(P.ft||0)+Math.round(ot*u))}
+ toast("⏱ "+label+" — 시간이 "+u+"칸 흘렀습니다"+(after!==before?" → "+after+"이(가) 되었습니다":" ("+after+")")+(after==="야근"&&after!==before?" 야근에는 피로가 더 쌓입니다.":""))}
+function tmSync(){
+ if(typeof P!=="object"||!P||isA()||P.phase!=="work")return;
+ ensureTm();
+ const L=(P.cd&&P.cd[P.day])||[];
+ if(P.tm.n>L.length)P.tm.n=L.length;
+ while(P.tm.n<L.length){
+  const id=String(L[P.tm.n++]),m=id.match(/^(rz|op|au|ms|mh|rv):(.+)$/);
+  const src=m?m[1]:"cases",gid=m?m[2]:id,g=(D[src]||[]).find(x=>x.id===gid)||{};
+  spend(costOf(src,g),g.t||"임무")}}
+const ACTS=[["mn",/면담 \(정신도/],["lg",/휴게 대화/],["enc",/우연한 만남/],["acc",/동행 탐색/],["tr",/의료부 입원 치료|치료 보수/],["vs",/문병|병문안/]];
+function timeEv(s){
+ if(isA()||P.phase!=="work")return;
+ s=String(s);
+ for(let i=0;i<ACTS.length;i++)if(ACTS[i][1].test(s)){spend(+TM().act[ACTS[i][0]]||0,TMAN[ACTS[i][0]]);return}}
+{const _ev=ev;ev=function(s){_ev.apply(this,arguments);try{timeEv(s)}catch(e){}}}
+
+/* 임무 카드에 소요 시간 표시 */
+[["cardC","cases"],["rzCard","rz"],["opCard","op"],["auCard","au"],["msCard","ms"],["mhCard","mh"],["rvCard","rv"]].forEach(p=>{
+ const f=W[p[0]];if(typeof f!=="function")return;
+ W[p[0]]=function(g){const h=f.apply(this,arguments);if(typeof h!=="string"||isA()||!g||typeof g!=="object")return h;
+  return h.replace(/(<div class="(?:card|file|panel)[^"]*"[^>]*>)/,'$1<span class="tu112">⏱ '+costOf(p[1],g)+'칸</span>')}});
+
+/* ---------- 시간대 한정 조건 ‘시간:점심’ ---------- */
+{const _c=condOk;condOk=function(raw){
+ let t=String(raw).trim();const neg=t[0]==="!";if(neg)t=t.slice(1).trim();
+ if(t.indexOf("시간:")===0){const w=t.slice(3).split(/[|,\/]/).map(x=>x.trim()).filter(Boolean),r=w.indexOf(slot())>=0;return neg?!r:r}
+ return _c.apply(this,arguments)}}
+
+/* ---------- 시설 운영 시간 ---------- */
+const isClosed=o=>!!(o&&Array.isArray(o.sl)&&o.sl.length&&o.sl.indexOf(slot())<0);
+function timeBarHTML(){
+ if(typeof P!=="object"||!P||P.phase!=="work")return"";
+ const c=TM().cuts,s=slot(),u=tuNow();
+ const seg=[["오전",c[0]],["점심",c[1]-c[0]],["오후",c[2]-c[1]]];
+ let h='<div class="tb112row">'+seg.map(x=>`<span class="tb112 ${x[0]===s?"cur":""}" style="flex:${Math.max(.6,x[1])}">${x[0]}</span>`).join("")+`<span class="tb112 ${s==="야근"?"cur ot":""}" style="flex:1">야근</span></div>`;
+ const pct=Math.min(100,u/c[2]*100*0.75+(u>=c[2]?25*Math.min(1,(u-c[2])/2):0));
+ h='<div class="tb112w">'+h+`<div class="tb112p"><i style="width:${pct}%"></i></div><div class="mu" style="display:flex;gap:6px;align-items:center">⏱ ${u}칸 사용${isA()?` <button onclick="X112.tmAdv(1)">⏩ +1칸</button><button onclick="X112.tmAdv(-99)">⏪ 처음으로</button>`:""}</div></div>`;
+ return h}
+function tmCardsHTML(){
+ const t=TM(),inp=(g,k,v,st)=>`<input type="number" step="${st||.5}" min="0" max="12" style="width:64px" value="${v}" onchange="X112.tmSet('${g}','${k}',this.value)">`;
+ let h=`<div class="card"><h3>🕘 시간 설정</h3><div class="mu">하루는 ‘칸’ 단위로 흐릅니다. 임무를 마치거나 면담·치료 같은 행동을 하면 칸이 쌓이고, 쌓인 칸에 따라 시간대가 바뀝니다.</div>
+ <b>시간대 경계 (누적 칸)</b><div class="x112row"><span class="mu">오전 끝</span>${inp("cuts",0,t.cuts[0],1)}<span class="mu">점심 끝</span>${inp("cuts",1,t.cuts[1],1)}<span class="mu">오후 끝(이후 야근)</span>${inp("cuts",2,t.cuts[2],1)}</div>
+ <b>임무별 소요 칸</b><div class="x112row">${Object.keys(TMCN).map(k=>`<span class="mu">${TMCN[k]}</span>${inp("cost",k,t.cost[k])}`).join("")}</div>
+ <b>행동별 소요 칸 (근무 중)</b><div class="x112row">${Object.keys(TMAN).map(k=>`<span class="mu">${TMAN[k]}</span>${inp("act",k,t.act[k])}`).join("")}</div>
+ <div class="x112row"><span class="mu">야근 중 1칸당 추가 피로</span>${inp("ot","ot",t.ot,1)}</div>
+ <div class="mu">임무별로 다르게 하려면 아래 ‘사건·임무 ↔ 지도 지역’ 표의 ⏱ 칸에 숫자를 넣으세요. 월드 위 시간 막대의 ⏩ 버튼으로 시간을 보내 보며 확인할 수 있습니다.</div></div>`;
+ const SLN=["아침","오전","점심","오후","야근","저녁"];
+ h+=`<div class="card"><h3>☕ 카페 메뉴 판매 시간</h3><div class="mu">메뉴마다 팔리는 시간대를 고르세요. 모두 비워 두면 항상 판매합니다.</div>${(D.cafe||[]).map(it=>`<div style="border-top:1px dashed var(--bd);padding:4px 0"><b>${E(it.n)}</b> ${SLN.map(s=>`<label style="margin-right:6px;white-space:nowrap"><input type="checkbox" style="width:auto" ${(it.sl||[]).indexOf(s)>=0?"checked":""} onchange="X112.cafeSl('${it.id}','${s}',this.checked)"> ${s}</label>`).join("")}</div>`).join("")||'<div class="mu">카페 메뉴가 없습니다.</div>'}</div>`;
+ return h}
+function twHTML(c){
+ return`<div class="mu" style="margin-top:6px">⏰ 월드에 나타나는 시간대 (모두 해제 = 항상)</div><div class="x112row">${["오전","점심","오후","야근"].map(s=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(c.tw||[]).indexOf(s)>=0?"checked":""} onchange="X112.twSet('${c.id}','${s}',this.checked)"> ${s}</label>`).join("")}</div>`}
+Object.assign(W.X112,{
+ tmSet(g,k,v){const t=TM();v=+v;if(isNaN(v)||v<0)return;if(g==="cuts"){t.cuts[+k]=v;for(let i=1;i<3;i++)if(t.cuts[i]<t.cuts[i-1])t.cuts[i]=t.cuts[i-1]}else if(g==="ot")t.ot=v;else t[g][k]=v;save();MW.sig=null},
+ tmAdv(n){ensureTm();const b=slot();P.tm.tu=Math.max(0,Math.round((P.tm.tu+n)*10)/10);try{sv()}catch(e){}const a=slot();if(a!==b)toast("🕘 "+a+"이(가) 되었습니다.");ren()},
+ tuSet(s,id,v){const g=(D[s]||[]).find(x=>x.id===id);if(!g)return;if(v===""||isNaN(+v))delete g.tu;else g.tu=+v;save()},
+ cafeSl(id,s,on){const it=(D.cafe||[]).find(x=>x.id===id);if(!it)return;const a=(it.sl=it.sl||[]);const i=a.indexOf(s);if(on&&i<0)a.push(s);if(!on&&i>=0)a.splice(i,1);if(!a.length)delete it.sl;save()},
+ twSet(id,s,on){const c=D.chars.find(x=>x.id===id);if(!c)return;const a=(c.tw=c.tw||[]);const i=a.indexOf(s);if(on&&i<0)a.push(s);if(!on&&i>=0)a.splice(i,1);if(!a.length)delete c.tw;save();MW.sig=null},
+ edSl(s,on){if(!ED)return;ED.sl=ED.sl||[];const i=ED.sl.indexOf(s);if(on&&i<0)ED.sl.push(s);if(!on&&i>=0)ED.sl.splice(i,1)}
+});
+
+/* ================= 117차: 지역 장소 화면·맵 편집기 실행 취소/복제·하루 타임라인·청사 비상 상황 ================= */
+VERS.unshift({v:"v117",d:"2026-12-07",t:[
+ "서령국 지도에서 지역을 누르고 작은 지역까지 고른 뒤 ‘이곳으로 가기’를 누르면 화면이 전환되면서 그 장소의 사진 화면이 열립니다. 사진 아래에 지역 설명과 그 지역의 사건·임무가 나옵니다.",
+ "지도 화면에는 사건 카드가 더 이상 줄글로 펼쳐지지 않고, 지역별 사건 수와 ‘이곳으로 가기’ 버튼만 나옵니다. (지역이 정해지지 않은 사건은 지도 아래 목록에 그대로 나옵니다)",
+ "관리자: 112 관리의 ‘지역 사진’에서 큰 지역과 작은 지역마다 사진을 올리거나 경로로 지정합니다. 작은 지역에 사진이 없으면 큰 지역 사진을 씁니다.",
+ "월드 맵 편집기에 실행 취소(↶)·다시 실행(↷)이 생겼습니다. Ctrl+Z, Ctrl+Y도 됩니다.",
+ "월드 맵 편집기에서 다른 장면의 맵을 불러오거나, 지금 맵을 다른 장면에 복사할 수 있습니다. 층 편집에는 ‘층 복제’ 버튼이 생겼습니다.",
+ "퇴근 후 일지의 하루 정산 아래에 ‘하루 타임라인’이 나옵니다. 오전·점심·오후·야근에 무슨 임무와 행동을 했는지 시간대별로 정리됩니다.",
+ "청사 비상 상황이 추가되었습니다. 정전·대피 훈련 같은 비상 상황을 관리자가 만들어 두면, 조건이 맞는 날 시간대에 안내방송과 함께 발동합니다. 층 출입 통제, 시설 이용 중단, 요원 대피, 화면 색감 변화, 임무 소요 시간 증가, 전용 BGM을 정할 수 있습니다."]});
+ST.pl=null;ST.emgTest=null;ST.emgKey="";
+
+/* ---------- 지역 사진 · 장소 화면 ---------- */
+const cssUrl=u=>String(u).replace(/'/g,"%27").replace(/"/g,"%22").replace(/\s/g,"%20");
+const rgImg=id=>{const m=X().rgimg||{};return m[id]||""};
+function incPanel(L){
+ let sel=null,q=null;try{sel=mpR;q=mpQ}catch(e){}
+ const R=D.mpr.find(r=>r.id===sel&&!r.pr),A=isA();
+ if(!R){
+  const items=L.filter(i=>!regU(i.g));if(!items.length)return"";
+  return`<div class="card" style="border-left:4px solid #dc2626"><b>📁 지역 미지정 사건·임무 (${items.length})</b><div class="mu">지역이 정해지지 않아 지도에서 바로 열어 처리하는 목록입니다.</div></div>`+items.map(i=>incRow(i,A)).join("")}
+ const kids=D.mpr.filter(r=>r.pr===R.id),sm=q?D.mpr.find(r=>r.id===q&&r.pr===R.id):null,place=sm||(!kids.length?R:null);
+ const n=L.filter(i=>{const r=regU(i.g);return r&&bigOf(r)===R.id&&(!sm||r===sm.id)}).length;
+ const path=sm?R.n+" › "+sm.n:R.n,im=place?(rgImg(place.id)||(place.pr&&rgImg(place.pr))||""):"";
+ let h=`<div class="card" style="border-left:4px solid #dc2626"><b>📍 ${E(path)}</b> <span class="mu">${A?"연결된":"처리할"} 사건·임무 ${n}건</span>`;
+ if(im)h+=`<div class="plth" style="background-image:url('${E(cssUrl(im))}')"></div>`;
+ h+=place?`<div class="x112row"><button class="pri" onclick="X112.goPlace('${place.id}')">🚪 이곳으로 가기</button></div>`:`<div class="mu">작은 지역을 눌러 고르면 ‘이곳으로 가기’가 나타납니다.</div>`;
+ const un=L.filter(i=>!regU(i.g));
+ return h+"</div>"+(un.length?`<div class="card"><b>📁 지역 미지정 사건·임무 (${un.length})</b><div class="mu">아래 목록은 지역이 정해지지 않은 것입니다.</div></div>`+un.map(i=>incRow(i,A)).join(""):"")}
+function placeView(){
+ const r=D.mpr.find(x=>x.id===ST.pl);
+ const back=`<div class="x112row"><button onclick="go('mp')">🗺 지도로 돌아가기</button><button onclick="go('home')">🏠 홈</button></div>`;
+ if(!r)return back+'<div class="card">장소를 찾을 수 없습니다.</div>';
+ const big=r.pr?D.mpr.find(x=>x.id===r.pr):r,im=rgImg(r.id)||(r.pr&&rgImg(r.pr))||"";
+ const A=isA(),L=incList(),items=L.filter(i=>{const g=regU(i.g);return g&&(g===r.id||(!r.pr&&bigOf(g)===r.id))});
+ let h=back+`<div class="pl112"><div class="plhero" ${im?`style="background-image:url('${E(cssUrl(im))}')"`:""}>${im?"":`<div class="plbig">${E(r.ic||"📍")}</div>`}<div class="plcap"><div class="mu" style="color:#e5e7eb">${E(r.pr?big.n+" › "+r.n:r.n)}</div><h2>${E(r.ic||"")} ${E(r.n)}</h2></div></div>`;
+ if(r.d)h+=`<div class="card"><p style="margin:0;line-height:1.7">${E(r.d)}</p></div>`;
+ h+=`<div class="card" style="border-left:4px solid #dc2626"><b>📁 이 장소의 사건·임무 (${items.length})</b>${!A&&P.phase!=="work"?'<div class="mu">사건·임무는 근무 중에만 처리할 수 있습니다.</div>':!items.length?'<div class="mu">지금 이곳에서 처리할 사건·임무가 없습니다.</div>':""}</div>`;
+ h+=items.map(i=>incRow(i,A)).join("")+`</div>`;
+ return h}
+B.x117pl=placeView;
+function rgImgAdmHTML(){
+ const rows=D.mpr.slice().sort((a,b)=>(a.pr?1:0)-(b.pr?1:0)).map(r=>{const im=rgImg(r.id);
+  return`<div class="card" style="margin:6px 0"><b>${r.pr?"└ ":""}${E(r.ic||"")} ${E(r.n)}</b>${r.pr?` <span class="mu">(${E(rgName(r.pr))})</span>`:""}${im?`<div><img src="${E(im)}" style="max-width:100%;max-height:100px;border-radius:8px"></div>`:'<div class="mu">(사진 없음'+(r.pr&&rgImg(r.pr)?" · 큰 지역 사진을 대신 씁니다":"")+')</div>'}<div class="x112row"><input type="file" accept="image/*" style="width:auto" onchange="X112.rgImgUp('${r.id}',this)"><input placeholder="사진 경로 (예: places/sango.jpg)" style="flex:1" onchange="X112.rgImgUrl('${r.id}',this.value)">${im?`<button onclick="X112.rgImgUrl('${r.id}','')">삭제</button>`:""}</div></div>`}).join("");
+ return`<div class="card"><h3>🖼 지역 사진</h3><div class="mu">지도에서 ‘이곳으로 가기’를 눌렀을 때 열리는 장소 화면의 사진입니다. 올린 사진은 자동으로 줄여 저장합니다. 용량이 걱정되면 GitHub에 올린 그림의 경로를 넣으세요. 작은 지역에 사진이 없으면 큰 지역 사진을 씁니다.</div>${rows||'<div class="mu">지역이 없습니다.</div>'}</div>`}
+
+/* ---------- 맵 편집기: 실행 취소 · 복제 ---------- */
+function edSnap(){return JSON.stringify({m:ED.m,o:ED.o,z:ED.z,zl:ED.zl,sp:ED.sp})}
+function edRestore(s){const o=JSON.parse(s);ED.m=o.m;ED.o=o.o;ED.z=o.z;ED.zl=o.zl;ED.sp=o.sp;if(!ED.z[ED.zn])ED.zn=Object.keys(ED.z)[0]}
+function edBtns(){[["edUndo",ED&&ED.hist&&ED.hist.length],["edRedo",ED&&ED.fut&&ED.fut.length]].forEach(p=>{const b=document.querySelector('button[onclick="X112.'+p[0]+'()"]');if(b)b.disabled=!p[1]})}
+function edPush(){if(!ED)return;ED.hist=ED.hist||[];ED.hist.push(edSnap());if(ED.hist.length>80)ED.hist.shift();ED.fut=[];edBtns()}
+function sceneOpts(sel){return["dorm"].concat(X().floors.map(f=>f.id)).map(id=>`<option value="${id}" ${id===sel?"selected":""}>${E(sceneName(id))}</option>`).join("")}
+function edCloneRow(){return`<div class="x112row"><select id="edsrc">${sceneOpts(ED.id)}</select><button onclick="X112.edFrom()">⤓ 이 장면의 맵 불러오기</button></div><div class="x112row"><select id="edtgt">${sceneOpts(ED.id)}</select><button onclick="X112.edTo()">⧉ 지금 맵을 이 장면에 복사</button></div>`}
+document.addEventListener("keydown",e=>{
+ if(typeof view==="undefined"||view!=="x112med"||!ED||!(e.ctrlKey||e.metaKey))return;
+ const t=e.target,tg=(t&&t.tagName)||"";if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
+ const k=e.key.toLowerCase();
+ if(k==="z"&&!e.shiftKey){e.preventDefault();W.X112.edUndo()}else if(k==="y"||(k==="z"&&e.shiftKey)){e.preventDefault();W.X112.edRedo()}});
+
+/* ---------- 하루 타임라인 ---------- */
+function tlHTML(day){
+ const L=((P.tl||{})[day])||[];if(!L.length)return"";
+ const S=["오전","점심","오후","야근"];let tot=0;
+ let h=`<div class="file"><span class="stamp">타임라인</span><h3>🕘 DAY ${day} 하루 타임라인</h3>`;
+ S.forEach(s=>{const it=L.filter(x=>x.s===s);if(s==="야근"&&!it.length)return;
+  h+=`<div style="border-top:1px solid #8884;padding:6px 0"><b>${s}</b>${it.length?it.map(x=>{tot+=+x.u||0;return`<div>· ${E(x.t)}${x.u?` <span class="mu">⏱ ${x.u}칸</span>`:""}</div>`}).join(""):'<div class="mu">기록 없음</div>'}</div>`});
+ return h+`<div class="mu">총 ⏱ ${Math.round(tot*10)/10}칸 사용</div></div>`}
+{const _jr=B.jrnl;B.jrnl=function(){
+ const h=_jr.apply(this,arguments);
+ try{if(typeof h!=="string"||typeof jcur==="undefined"||!jcur)return h;
+  const tl=tlHTML(jcur.day);if(!tl)return h;
+  const j=h.lastIndexOf("다음 날 시작</button>"),i=j<0?-1:h.lastIndexOf("<button",j);
+  return i<0?h+tl:h.slice(0,i)+tl+h.slice(i)}catch(e){return h}}}
+{const _sp=spend;spend=function(u,label){
+ if(u&&!isA()&&P.phase==="work"){const s=slot();P.tl=P.tl||{};(P.tl[P.day]=P.tl[P.day]||[]).push({s:s,t:label,u:u});Object.keys(P.tl).forEach(k=>{if(+k<P.day-14)delete P.tl[k]})}
+ return _sp.apply(this,arguments)}}
+
+/* ---------- 청사 비상 상황 ---------- */
+const EMGSEED=[
+ {id:"em_pw",n:"정전",ic:"⚡",on:0,day:0,slots:["오후"],chance:100,cond:"",floors:[],objs:["eq","elev"],evac:false,tint:"dark",extra:1,msg:"안내방송: 청사 전력이 불안정합니다. 엘리베이터와 장비 관리실 이용이 중단됩니다."},
+ {id:"em_dr",n:"대피 훈련",ic:"🚨",on:0,day:0,slots:["오전"],chance:30,cond:"",floors:[],objs:["cafe"],evac:true,tint:"red",extra:0,msg:"안내방송: 대피 훈련을 실시합니다. 모든 직원은 1층 로비로 모여 주십시오."}];
+const EMGOBJ=[["elev","엘리베이터"],["cafe","직원 카페"],["eq","장비 관리실"],["lounge","휴게실"],["office","부서 사무실"],["bbs","민원·게시판"],["shop","상점"]];
+function emgList(){const x=X();if(!Array.isArray(x.emg))x.emg=JSON.parse(JSON.stringify(EMGSEED));return x.emg}
+function emgNow(){
+ try{
+  if(typeof P!=="object"||!P)return[];
+  const L=emgList(),out=[];
+  if(ST.emgTest&&isA()){const e=L.find(z=>z.id===ST.emgTest);if(e)out.push(e)}
+  if(P.phase!=="work")return out;
+  const s=slot();
+  L.forEach(e=>{
+   if(!+e.on||out.indexOf(e)>=0)return;
+   if(e.day&&+e.day!==P.day)return;
+   if(Array.isArray(e.slots)&&e.slots.length&&e.slots.indexOf(s)<0)return;
+   if(e.cond&&!String(e.cond).split(";").every(c=>!c.trim()||condOk(c.trim())))return;
+   const ch=e.chance==null?100:+e.chance;if(ch<100&&hash(e.id+"|"+P.day+"|"+s)%100>=ch)return;
+   out.push(e)});
+  return out}catch(err){return[]}}
+function emgFx(){
+ const a=emgNow(),cat=k=>[].concat.apply([],a.map(e=>e[k]||[]));
+ const t=a.find(e=>e.tint&&e.tint!=="none");
+ return{list:a,floors:cat("floors"),objs:cat("objs"),evac:a.some(e=>e.evac),tint:t?t.tint:"",extra:a.reduce((s,e)=>s+(+e.extra||0),0)}}
+const emgKey=()=>emgNow().map(e=>e.id).join(",");
+function closedWhy(o){
+ if(!o)return"";
+ const fx=emgFx(),key=o.t==="view"?o.v:o.t;
+ if(fx.objs.indexOf(key)>=0){const e=fx.list.find(z=>(z.objs||[]).indexOf(key)>=0);return"🚨 비상 상황"+(e?"("+e.n+")":"")+"으로 "+o.n+" 이용이 중단되었습니다."}
+ if(isClosed(o))return"🔒 "+o.n+"은(는) 지금("+slot()+") 운영하지 않습니다. 운영 시간: "+o.sl.join("·");
+ return""}
+const isShut=o=>!!closedWhy(o);
+{const _c=costOf;costOf=function(src,g){return _c(src,g)+((typeof P==="object"&&P&&P.phase==="work")?emgFx().extra:0)}}
+{const _t=tintFx;tintFx=function(g){_t(g);const t=emgFx().tint;if(!t)return;
+ const p=.5+.5*Math.sin(performance.now()/420);
+ g.fillStyle=t==="dark"?"rgba(0,0,0,.42)":t==="red"?"rgba(210,20,20,"+(.10+.12*p).toFixed(3)+")":"rgba(20,70,210,.16)";g.fillRect(0,0,MW.w*T,MW.h*T)}}
+function emgBannerHTML(){
+ const a=emgNow();if(!a.length)return"";
+ return a.map(e=>`<div class="emg112">${E(e.ic||"🚨")} <b>비상 상황: ${E(e.n)}</b>${e.msg?`<div style="font-size:13px">${E(e.msg)}</div>`:""}</div>`).join("")}
+function alarm(){tone(880,.18,"square",.08);tone(660,.18,"square",.08,.2);tone(880,.18,"square",.08,.4);tone(660,.18,"square",.08,.6)}
+function emgNotify(){
+ if(typeof P!=="object"||!P)return;
+ const key=P.day+"|"+emgKey();
+ if(key===ST.emgKey)return;
+ const prev=ST.emgKey,had=prev&&prev.split("|")[1];
+ ST.emgKey=key;
+ const a=emgNow();
+ if(a.length){
+  if(!ST.emgInit){ST.emgInit=1}
+  toast("🚨 "+a.map(e=>e.msg||(e.n+" 발생")).join(" / "));alarm();
+  if(!isA()){P.tl=P.tl||{};(P.tl[P.day]=P.tl[P.day]||[]).push({s:slot(),t:"🚨 비상 상황: "+a.map(e=>e.n).join(", "),u:0})}
+ }else if(had){toast("✅ 비상 상황이 해제되었습니다.")}}
+function emgAdmHTML(){
+ const L=emgList(),SLN=["오전","점심","오후","야근"],fl=X().floors;
+ return`<div class="card"><h3>🚨 청사 비상 상황</h3><div class="mu">조건이 맞는 날·시간대에 안내방송과 함께 발동합니다. 사용을 켠 것만 실제로 발동하며, ‘지금 발동’으로 이 화면에서 미리 확인할 수 있습니다. (미리보기는 관리자 화면에만 적용됩니다)</div>
+ ${ST.emgTest?`<div class="card"><b>미리보기 중: ${E((L.find(z=>z.id===ST.emgTest)||{}).n||"")}</b> <button onclick="X112.emgTest('')">미리보기 끄기</button></div>`:""}
+ ${L.map((e,i)=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:50px" value="${E(e.ic||"")}" onchange="X112.emgSet('${e.id}','ic',this.value)"><input style="flex:1;min-width:110px" value="${E(e.n)}" onchange="X112.emgSet('${e.id}','n',this.value)"><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${+e.on?"checked":""} onchange="X112.emgSet('${e.id}','on',this.checked?1:0)"> 사용</label><button onclick="X112.emgTest('${e.id}')">▶ 지금 발동</button><button onclick="X112.emgDel('${e.id}')">삭제</button></div>
+ <textarea rows="2" placeholder="안내방송 문구" onchange="X112.emgSet('${e.id}','msg',this.value)">${E(e.msg||"")}</textarea>
+ <div class="x112row"><span class="mu">발생일 DAY(0=매일)</span><input type="number" min="0" style="width:64px" value="${+e.day||0}" onchange="X112.emgSet('${e.id}','day',this.value)"><span class="mu">확률 %</span><input type="number" min="0" max="100" style="width:64px" value="${e.chance==null?100:e.chance}" onchange="X112.emgSet('${e.id}','chance',this.value)"><span class="mu">추가 소요 칸</span><input type="number" step="0.5" min="0" style="width:64px" value="${+e.extra||0}" onchange="X112.emgSet('${e.id}','extra',this.value)"></div>
+ <div class="x112row"><span class="mu">발생 시간대(모두 해제=하루 종일)</span>${SLN.map(s=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.slots||[]).indexOf(s)>=0?"checked":""} onchange="X112.emgTog('${e.id}','slots','${s}',this.checked)"> ${s}</label>`).join("")}</div>
+ <div class="x112row"><span class="mu">출입 통제 층</span>${fl.map(f=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.floors||[]).indexOf(f.id)>=0?"checked":""} onchange="X112.emgTog('${e.id}','floors','${f.id}',this.checked)"> ${E(f.lb)}</label>`).join("")}</div>
+ <div class="x112row"><span class="mu">이용 중단 시설</span>${EMGOBJ.map(o=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.objs||[]).indexOf(o[0])>=0?"checked":""} onchange="X112.emgTog('${e.id}','objs','${o[0]}',this.checked)"> ${o[1]}</label>`).join("")}</div>
+ <div class="x112row"><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${e.evac?"checked":""} onchange="X112.emgSet('${e.id}','evac',this.checked?1:0)"> 요원 1층 로비로 대피</label><span class="mu">화면 효과</span><select style="width:auto" onchange="X112.emgSet('${e.id}','tint',this.value)">${[["none","없음"],["dark","어둡게(정전)"],["red","붉은 경보"],["blue","푸른 경보"]].map(o=>`<option value="${o[0]}" ${(e.tint||"none")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+ <input placeholder="추가 조건 (예: 호감:한길>=3; 시간:오후) — 비우면 없음" value="${E(e.cond||"")}" onchange="X112.emgSet('${e.id}','cond',this.value)"></div>`).join("")}
+ <button class="pri" onclick="X112.emgAdd()">＋ 비상 상황 추가</button> <button onclick="X112.emgReset()">↺ 예시로 되돌리기</button></div>`}
+Object.assign(W.X112,{
+ goPlace(id){
+  const r=D.mpr.find(x=>x.id===id);if(!r)return;
+  const o=document.createElement("div");o.className="trn112";
+  o.innerHTML=`<div style="font-size:46px">${E(r.ic||"📍")}</div><div style="margin-top:6px">${E(r.n)}</div><div style="color:#9ca3af;font-size:13px;margin-top:8px">이동 중…</div>`;
+  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("on"));
+  setTimeout(()=>{ST.pl=id;view="x117pl";ren();try{window.scrollTo(0,0)}catch(e){}o.classList.remove("on");setTimeout(()=>o.remove(),340)},420)},
+ rgImgUp(id,inp){const f=inp.files&&inp.files[0];if(!f)return;resizeImg(f,1200,800,false,u=>{const x=X();x.rgimg=x.rgimg||{};x.rgimg[id]=u;save();ren()})},
+ rgImgUrl(id,v){v=String(v||"").trim();const x=X();x.rgimg=x.rgimg||{};if(v)x.rgimg[id]=v;else delete x.rgimg[id];save();ren()},
+ edUndo(){if(!ED||!ED.hist||!ED.hist.length)return;ED.fut=ED.fut||[];ED.fut.push(edSnap());edRestore(ED.hist.pop());ren()},
+ edRedo(){if(!ED||!ED.fut||!ED.fut.length)return;ED.hist.push(edSnap());edRestore(ED.fut.pop());ren()},
+ edFrom(){if(!ED)return;const id=document.getElementById("edsrc").value;if(id===ED.id){toast("같은 장면입니다.");return}const tp=tpFor(id);edPush();ED.m=tp.m.map(r=>r.split(""));ED.o=JSON.parse(JSON.stringify(tp.o));ED.z=JSON.parse(JSON.stringify(tp.z));ED.zl=Object.assign({},tp.zl||{});ED.sp=tp.sp.slice();ED.zn=Object.keys(ED.z)[0];toast(sceneName(id)+"의 맵을 불러왔습니다. 저장해야 반영됩니다.");ren()},
+ edTo(){if(!ED)return;const id=document.getElementById("edtgt").value;if(id===ED.id){toast("같은 장면입니다.");return}if(!confirm(sceneName(id)+"의 맵을 지금 편집 중인 맵으로 덮어쓸까요?"))return;const x=X();x.maps=x.maps||{};x.maps[id]={m:ED.m.map(r=>r.join("")),o:JSON.parse(JSON.stringify(ED.o)),z:JSON.parse(JSON.stringify(ED.z)),zl:Object.assign({},ED.zl),sp:ED.sp.slice()};save();MW.sig=null;toast(sceneName(id)+"에 복사했습니다.");ren()},
+ flDup(i){const x=X(),f=x.floors[i];if(!f)return;const nf=JSON.parse(JSON.stringify(f));nf.id="f"+Math.random().toString(36).slice(2,6);nf.lb=f.lb+"복";nf.n=f.n+" 복사";nf.rooms.forEach(r=>{r.id="r"+Math.random().toString(36).slice(2,6)});if(x.maps&&x.maps[f.id])x.maps[nf.id]=JSON.parse(JSON.stringify(x.maps[f.id]));x.floors.splice(i,0,nf);save();ren()},
+ emgSet(id,k,v){const e=emgList().find(z=>z.id===id);if(!e)return;if(["day","chance","extra"].indexOf(k)>=0)v=Math.max(0,+v||0);e[k]=v;save();MW.sig=null;if(k==="on"||k==="tint")ren()},
+ emgTog(id,k,v,on){const e=emgList().find(z=>z.id===id);if(!e)return;const a=(e[k]=e[k]||[]);const i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1);save();MW.sig=null},
+ emgAdd(){emgList().push({id:"em"+Math.random().toString(36).slice(2,6),n:"새 비상 상황",ic:"🚨",on:0,day:0,slots:[],chance:100,cond:"",floors:[],objs:[],evac:false,tint:"red",extra:0,msg:"안내방송: 비상 상황이 발생했습니다."});save();ren()},
+ emgDel(id){if(!confirm("이 비상 상황을 삭제할까요?"))return;const x=X();x.emg=emgList().filter(e=>e.id!==id);if(ST.emgTest===id)ST.emgTest=null;save();ren()},
+ emgReset(){if(!confirm("예시 비상 상황으로 되돌릴까요? (직접 만든 것은 사라집니다)"))return;X().emg=JSON.parse(JSON.stringify(EMGSEED));ST.emgTest=null;save();ren()},
+ emgTest(id){ST.emgTest=id||null;MW.sig=null;ren()}
+});
 
 /* 스타일 */
 const css=`
@@ -10362,6 +10627,17 @@ button[onclick^="mpQ=null"] .rb112{position:absolute;top:-9px;right:-9px;margin:
 #hg112>.lb112{min-width:0}#hg112>.lb112>.lbx>*{margin-top:0}
 .lay112bar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:#1e3a8a;color:#fff;border-radius:8px 8px 0 0;padding:4px 6px;font-size:12px}.lay112bar button,.lay112bar select{padding:2px 6px;min-height:0;font-size:12px;width:auto}
 @media(max-width:700px){#hg112>.lb112{grid-column:span 12 !important}}
+.tu112{float:right;background:#fff3cd;color:#7a5b00;border:1px solid #f0d58a;border-radius:10px;padding:0 8px;font-size:12px;margin-left:6px;font-weight:600}
+.tb112w{margin:4px 0 6px}.tb112row{display:flex;gap:3px}.tb112{flex:1;text-align:center;font-size:12px;padding:2px 0;border-radius:6px;background:#e5e7eb;color:#555}.tb112.cur{background:#2563eb;color:#fff;font-weight:700}.tb112.cur.ot{background:#b91c1c}
+.tb112p{height:6px;background:#e5e7eb;border-radius:4px;margin:4px 0;overflow:hidden}.tb112p i{display:block;height:100%;background:#2563eb}
+.plth{height:90px;border-radius:10px;background:#334 center/cover;margin-top:6px}
+.trn112{position:fixed;inset:0;z-index:99995;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;font-size:22px;font-weight:700}.trn112.on{opacity:1}
+.pl112{animation:plin .55s ease}@keyframes plin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.plhero{position:relative;height:min(56vw,340px);min-height:190px;border-radius:14px;background:linear-gradient(135deg,#334155,#1e293b) center/cover;overflow:hidden;margin-bottom:8px}
+.plhero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,rgba(0,0,0,.7))}.plbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;opacity:.5}
+.plcap{position:absolute;left:14px;bottom:12px;z-index:2;color:#fff}.plcap h2{margin:2px 0 0;font-size:26px;color:#fff}
+.emg112{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:8px;padding:6px 10px;margin:4px 0;animation:emgp 1.4s infinite}@keyframes emgp{0%,100%{background:#fee2e2}50%{background:#fecaca}}
+.elb.lock{opacity:.55}
 .dp112{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}.dp112 span{display:inline-flex;flex-direction:column;gap:6px}.dp112 button{min-width:48px;min-height:44px;touch-action:none;user-select:none}
 .vlog summary{font-size:18px;padding:6px 2px;cursor:pointer;list-style:none}.vlog summary::-webkit-details-marker{display:none}.vlog summary::before{content:"▸ "}.vlog[open] summary::before{content:"▾ "}.vlog .vl p{margin:6px 0;line-height:1.6}
 .new112{background:#e53935;color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;vertical-align:middle}.dot112{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-left:3px;vertical-align:top}
