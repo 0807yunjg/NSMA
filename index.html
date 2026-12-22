@@ -9675,7 +9675,7 @@ function showPanel(kind){
 function admView(){
  if(!isA())return nav()+'<div class="card">관리자만 볼 수 있습니다.</div>';
  const x=X(),b=x.bgm,th=x.theme||{};
- let h=nav()+`<h3>🛠 112 관리</h3><div class="x112row"><button onclick="go('x112px')">🎭 요원 픽셀 모습</button><button onclick="go('x112me')">🧑 내 픽셀 모습</button><button onclick="go('grow')">🪪 사원증 (요원 관리)</button></div>`;
+ let h=nav()+`<h3>🛠 112 관리</h3><div class="x112row"><button onclick="go('x112px')">🎭 요원 픽셀 모습</button><button onclick="go('x112me')">🧑 내 픽셀 모습</button><button onclick="go('grow')">🪪 사원증 (요원 관리)</button><button onclick="go('x117sch')">📅 임무·사건 일정표</button></div>`;
  h+=`<div class="card"><h3>🎵 배경 음악</h3><div class="mu">음악 파일(mp3 등)을 GitHub 저장소에 index.html과 같은 곳에 올린 뒤, 아래에 파일 경로(예: bgm/home.mp3)나 주소를 넣으세요. 파일 크기가 커도 게임 저장 용량에는 영향이 없습니다.</div>
  <input id="bgN" placeholder="곡 이름 (예: 사무실 낮)"><input id="bgU" placeholder="파일 경로 또는 주소 (예: bgm/office.mp3)"><label><input type="checkbox" id="bgUs" style="width:auto" checked> 유저가 고를 수 있는 곡</label><button class="pri" onclick="X112.bgAdd()">곡 추가</button>
  ${b.tracks.map(t=>`<div class="card" style="margin:6px 0"><input value="${E(t.n)}" onchange="X112.bgSet('${t.id}','n',this.value)"><input value="${E(t.url)}" onchange="X112.bgSet('${t.id}','url',this.value)"><label><input type="checkbox" style="width:auto" ${t.u!==0?"checked":""} onchange="X112.bgSet('${t.id}','u',this.checked?1:0)"> 유저 선택 허용</label> <button onclick="X112.bgPrev('${t.id}')">▶ 미리듣기</button> <button onclick="X112.bgStop()">■ 정지</button> <button onclick="X112.bgDel('${t.id}')">삭제</button></div>`).join("")}
@@ -9814,11 +9814,11 @@ W.X112.fsAll=function(v){ST.fsAll=!!v;ren()};
 
 const _rn=render;
 render=function(){
- ST.fsR=0;try{tmSync();emgNotify()}catch(e){console.error("tm",e)}_rn.apply(this,arguments);
+ ST.fsR=0;try{tmSync();emgNotify();emgRoll()}catch(e){console.error("tm",e)}_rn.apply(this,arguments);
  try{ensureBar();applyTheme();fsFilterDOM();applyLayout();mountAll();document.querySelectorAll("canvas[data-ed]").forEach(cv=>{if(!cv.__m&&ED){cv.__m=1;edBind(cv)}});try{mountMain()}catch(e){console.error("mw",e)}bgmTick();{const dd=document.querySelector("#hb112 .dot112");if(dd)dd.style.display=unseen()?"inline-block":"none"}if(ST.mod&&document.getElementById("md112"))modalFor(ST.mod,true);if(ST.pn==="bgm")showPanel("bgm");italicize(document.body)}catch(e){console.error("112",e)}};
 
 /* ================= 113차: 업데이트 내역·메인 월드·시설·스킨·폰트 등록 ================= */
-const CUR="v117";
+const CUR="v118";
 const VERS=[
  {v:"v113",d:"2026-12-03",t:[
   "업데이트 내역 창(📋)이 생겼습니다. 버전마다 새 기능이 줄 글로 정리되고, 버전별 칸을 접었다 펼 수 있습니다.",
@@ -10050,7 +10050,7 @@ function wzHTML(c){
  const w=wzOf(c),fl=X().floors,f=flOf(w.f),tp=tpFor(w.f);
  return`<div class="card"><b>📍 ${E(c.n)}의 근무 구역</b><div class="mu">메인 월드에서 이 요원이 돌아다니는 층과 구역입니다. (지정하지 않으면 소속 부서의 층)</div>
  <select onchange="X112.wzSet('${c.id}','f',this.value)">${fl.map(x=>`<option value="${x.id}" ${x.id===w.f?"selected":""}>${E(x.lb)} · ${E(x.n)}</option>`).join("")}</select>
- <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select>${twHTML(c)}</div>`}
+ <select onchange="X112.wzSet('${c.id}','z',this.value)">${Object.keys(tp.z).map(z=>`<option value="${z}" ${z===w.z?"selected":""}>${E((tp.zl&&tp.zl[z])||ZLAB[z]||z)}</option>`).join("")}</select>${twHTML(c)}${mrHTML(c)}</div>`}
 
 Object.assign(W.X112,{
  lo(v,o){ST.lo[v]=o},
@@ -10467,16 +10467,13 @@ function placeView(){
  const big=r.pr?D.mpr.find(x=>x.id===r.pr):r,im=rgImg(r.id)||(r.pr&&rgImg(r.pr))||"";
  const A=isA(),L=incList(),items=L.filter(i=>{const g=regU(i.g);return g&&(g===r.id||(!r.pr&&bigOf(g)===r.id))});
  let h=back+`<div class="pl112"><div class="plhero" ${im?`style="background-image:url('${E(cssUrl(im))}')"`:""}>${im?"":`<div class="plbig">${E(r.ic||"📍")}</div>`}<div class="plcap"><div class="mu" style="color:#e5e7eb">${E(r.pr?big.n+" › "+r.n:r.n)}</div><h2>${E(r.ic||"")} ${E(r.n)}</h2></div></div>`;
+ h+=plNewHTML(r);
  if(r.d)h+=`<div class="card"><p style="margin:0;line-height:1.7">${E(r.d)}</p></div>`;
+ h+=peopleHTML(r);
  h+=`<div class="card" style="border-left:4px solid #dc2626"><b>📁 이 장소의 사건·임무 (${items.length})</b>${!A&&P.phase!=="work"?'<div class="mu">사건·임무는 근무 중에만 처리할 수 있습니다.</div>':!items.length?'<div class="mu">지금 이곳에서 처리할 사건·임무가 없습니다.</div>':""}</div>`;
  h+=items.map(i=>incRow(i,A)).join("")+`</div>`;
  return h}
 B.x117pl=placeView;
-function rgImgAdmHTML(){
- const rows=D.mpr.slice().sort((a,b)=>(a.pr?1:0)-(b.pr?1:0)).map(r=>{const im=rgImg(r.id);
-  return`<div class="card" style="margin:6px 0"><b>${r.pr?"└ ":""}${E(r.ic||"")} ${E(r.n)}</b>${r.pr?` <span class="mu">(${E(rgName(r.pr))})</span>`:""}${im?`<div><img src="${E(im)}" style="max-width:100%;max-height:100px;border-radius:8px"></div>`:'<div class="mu">(사진 없음'+(r.pr&&rgImg(r.pr)?" · 큰 지역 사진을 대신 씁니다":"")+')</div>'}<div class="x112row"><input type="file" accept="image/*" style="width:auto" onchange="X112.rgImgUp('${r.id}',this)"><input placeholder="사진 경로 (예: places/sango.jpg)" style="flex:1" onchange="X112.rgImgUrl('${r.id}',this.value)">${im?`<button onclick="X112.rgImgUrl('${r.id}','')">삭제</button>`:""}</div></div>`}).join("");
- return`<div class="card"><h3>🖼 지역 사진</h3><div class="mu">지도에서 ‘이곳으로 가기’를 눌렀을 때 열리는 장소 화면의 사진입니다. 올린 사진은 자동으로 줄여 저장합니다. 용량이 걱정되면 GitHub에 올린 그림의 경로를 넣으세요. 작은 지역에 사진이 없으면 큰 지역 사진을 씁니다.</div>${rows||'<div class="mu">지역이 없습니다.</div>'}</div>`}
-
 /* ---------- 맵 편집기: 실행 취소 · 복제 ---------- */
 function edSnap(){return JSON.stringify({m:ED.m,o:ED.o,z:ED.z,zl:ED.zl,sp:ED.sp})}
 function edRestore(s){const o=JSON.parse(s);ED.m=o.m;ED.o=o.o;ED.z=o.z;ED.zl=o.zl;ED.sp=o.sp;if(!ED.z[ED.zn])ED.zn=Object.keys(ED.z)[0]}
@@ -10523,6 +10520,7 @@ function emgNow(){
   const s=slot();
   L.forEach(e=>{
    if(!+e.on||out.indexOf(e)>=0)return;
+   {const rc=(P.emr||{})[P.day+"|"+e.id];if(rc&&rc.st&&rc.st!=="active")return}
    if(e.day&&+e.day!==P.day)return;
    if(Array.isArray(e.slots)&&e.slots.length&&e.slots.indexOf(s)<0)return;
    if(e.cond&&!String(e.cond).split(";").every(c=>!c.trim()||condOk(c.trim())))return;
@@ -10545,9 +10543,6 @@ const isShut=o=>!!closedWhy(o);
 {const _t=tintFx;tintFx=function(g){_t(g);const t=emgFx().tint;if(!t)return;
  const p=.5+.5*Math.sin(performance.now()/420);
  g.fillStyle=t==="dark"?"rgba(0,0,0,.42)":t==="red"?"rgba(210,20,20,"+(.10+.12*p).toFixed(3)+")":"rgba(20,70,210,.16)";g.fillRect(0,0,MW.w*T,MW.h*T)}}
-function emgBannerHTML(){
- const a=emgNow();if(!a.length)return"";
- return a.map(e=>`<div class="emg112">${E(e.ic||"🚨")} <b>비상 상황: ${E(e.n)}</b>${e.msg?`<div style="font-size:13px">${E(e.msg)}</div>`:""}</div>`).join("")}
 function alarm(){tone(880,.18,"square",.08);tone(660,.18,"square",.08,.2);tone(880,.18,"square",.08,.4);tone(660,.18,"square",.08,.6)}
 function emgNotify(){
  if(typeof P!=="object"||!P)return;
@@ -10557,30 +10552,17 @@ function emgNotify(){
  ST.emgKey=key;
  const a=emgNow();
  if(a.length){
-  if(!ST.emgInit){ST.emgInit=1}
+  if(!isA()){P.emr=P.emr||{};a.forEach(e=>{const k=P.day+"|"+e.id;if(!P.emr[k])P.emr[k]={id:e.id,day:P.day,st:"active"}})}
   toast("🚨 "+a.map(e=>e.msg||(e.n+" 발생")).join(" / "));alarm();
   if(!isA()){P.tl=P.tl||{};(P.tl[P.day]=P.tl[P.day]||[]).push({s:slot(),t:"🚨 비상 상황: "+a.map(e=>e.n).join(", "),u:0})}
  }else if(had){toast("✅ 비상 상황이 해제되었습니다.")}}
-function emgAdmHTML(){
- const L=emgList(),SLN=["오전","점심","오후","야근"],fl=X().floors;
- return`<div class="card"><h3>🚨 청사 비상 상황</h3><div class="mu">조건이 맞는 날·시간대에 안내방송과 함께 발동합니다. 사용을 켠 것만 실제로 발동하며, ‘지금 발동’으로 이 화면에서 미리 확인할 수 있습니다. (미리보기는 관리자 화면에만 적용됩니다)</div>
- ${ST.emgTest?`<div class="card"><b>미리보기 중: ${E((L.find(z=>z.id===ST.emgTest)||{}).n||"")}</b> <button onclick="X112.emgTest('')">미리보기 끄기</button></div>`:""}
- ${L.map((e,i)=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:50px" value="${E(e.ic||"")}" onchange="X112.emgSet('${e.id}','ic',this.value)"><input style="flex:1;min-width:110px" value="${E(e.n)}" onchange="X112.emgSet('${e.id}','n',this.value)"><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${+e.on?"checked":""} onchange="X112.emgSet('${e.id}','on',this.checked?1:0)"> 사용</label><button onclick="X112.emgTest('${e.id}')">▶ 지금 발동</button><button onclick="X112.emgDel('${e.id}')">삭제</button></div>
- <textarea rows="2" placeholder="안내방송 문구" onchange="X112.emgSet('${e.id}','msg',this.value)">${E(e.msg||"")}</textarea>
- <div class="x112row"><span class="mu">발생일 DAY(0=매일)</span><input type="number" min="0" style="width:64px" value="${+e.day||0}" onchange="X112.emgSet('${e.id}','day',this.value)"><span class="mu">확률 %</span><input type="number" min="0" max="100" style="width:64px" value="${e.chance==null?100:e.chance}" onchange="X112.emgSet('${e.id}','chance',this.value)"><span class="mu">추가 소요 칸</span><input type="number" step="0.5" min="0" style="width:64px" value="${+e.extra||0}" onchange="X112.emgSet('${e.id}','extra',this.value)"></div>
- <div class="x112row"><span class="mu">발생 시간대(모두 해제=하루 종일)</span>${SLN.map(s=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.slots||[]).indexOf(s)>=0?"checked":""} onchange="X112.emgTog('${e.id}','slots','${s}',this.checked)"> ${s}</label>`).join("")}</div>
- <div class="x112row"><span class="mu">출입 통제 층</span>${fl.map(f=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.floors||[]).indexOf(f.id)>=0?"checked":""} onchange="X112.emgTog('${e.id}','floors','${f.id}',this.checked)"> ${E(f.lb)}</label>`).join("")}</div>
- <div class="x112row"><span class="mu">이용 중단 시설</span>${EMGOBJ.map(o=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.objs||[]).indexOf(o[0])>=0?"checked":""} onchange="X112.emgTog('${e.id}','objs','${o[0]}',this.checked)"> ${o[1]}</label>`).join("")}</div>
- <div class="x112row"><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${e.evac?"checked":""} onchange="X112.emgSet('${e.id}','evac',this.checked?1:0)"> 요원 1층 로비로 대피</label><span class="mu">화면 효과</span><select style="width:auto" onchange="X112.emgSet('${e.id}','tint',this.value)">${[["none","없음"],["dark","어둡게(정전)"],["red","붉은 경보"],["blue","푸른 경보"]].map(o=>`<option value="${o[0]}" ${(e.tint||"none")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
- <input placeholder="추가 조건 (예: 호감:한길>=3; 시간:오후) — 비우면 없음" value="${E(e.cond||"")}" onchange="X112.emgSet('${e.id}','cond',this.value)"></div>`).join("")}
- <button class="pri" onclick="X112.emgAdd()">＋ 비상 상황 추가</button> <button onclick="X112.emgReset()">↺ 예시로 되돌리기</button></div>`}
 Object.assign(W.X112,{
  goPlace(id){
   const r=D.mpr.find(x=>x.id===id);if(!r)return;
   const o=document.createElement("div");o.className="trn112";
   o.innerHTML=`<div style="font-size:46px">${E(r.ic||"📍")}</div><div style="margin-top:6px">${E(r.n)}</div><div style="color:#9ca3af;font-size:13px;margin-top:8px">이동 중…</div>`;
   document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add("on"));
-  setTimeout(()=>{ST.pl=id;view="x117pl";ren();try{window.scrollTo(0,0)}catch(e){}o.classList.remove("on");setTimeout(()=>o.remove(),340)},420)},
+  setTimeout(()=>{ST.pl=id;plVisit(id);view="x117pl";ren();try{window.scrollTo(0,0)}catch(e){}o.classList.remove("on");setTimeout(()=>o.remove(),340)},420)},
  rgImgUp(id,inp){const f=inp.files&&inp.files[0];if(!f)return;resizeImg(f,1200,800,false,u=>{const x=X();x.rgimg=x.rgimg||{};x.rgimg[id]=u;save();ren()})},
  rgImgUrl(id,v){v=String(v||"").trim();const x=X();x.rgimg=x.rgimg||{};if(v)x.rgimg[id]=v;else delete x.rgimg[id];save();ren()},
  edUndo(){if(!ED||!ED.hist||!ED.hist.length)return;ED.fut=ED.fut||[];ED.fut.push(edSnap());edRestore(ED.hist.pop());ren()},
@@ -10594,6 +10576,210 @@ Object.assign(W.X112,{
  emgDel(id){if(!confirm("이 비상 상황을 삭제할까요?"))return;const x=X();x.emg=emgList().filter(e=>e.id!==id);if(ST.emgTest===id)ST.emgTest=null;save();ren()},
  emgReset(){if(!confirm("예시 비상 상황으로 되돌릴까요? (직접 만든 것은 사라집니다)"))return;X().emg=JSON.parse(JSON.stringify(EMGSEED));ST.emgTest=null;save();ren()},
  emgTest(id){ST.emgTest=id||null;MW.sig=null;ren()}
+});
+
+/* ================= 118차: 장소 인물·방문 기록·비상 임무/후폭풍·사진 일괄 관리·일정표 ================= */
+VERS.unshift({v:"v118",d:"2026-12-10",t:[
+ "장소 화면에 ‘이곳에 있는 인물’이 나옵니다. 지금 시간대에 그 지역에 나타나는 요원의 얼굴을 눌러 말을 걸 수 있고, 우연한 만남으로 시간이 0.5칸 흐릅니다.",
+ "방문 기록이 생겼습니다. 가 본 지역에는 지도에 ✔가 붙고, 처음 방문하면 ‘새 장소 발견’ 보상(fen, 지역 평판)을 받습니다. 지도 위에 탐험 기록(방문 n/전체)이 표시됩니다.",
+ "비상 상황에 임무가 연결됩니다. 정전이 나면 ‘지하 배전함 점검’ 같은 비상 임무가 생기고, 방식을 골라 해결하면 비상이 해제됩니다. 정식 복구와 임시 조치는 소요 시간·보수·후폭풍이 다릅니다.",
+ "비상 후폭풍이 생겼습니다. 비상이 끝난 다음 날 정식 복구·임시 조치·방치에 따라 안내 문구와 보수·피로·지역 평판이 달라지고, 홈 화면에 후속 소식이 뜹니다.",
+ "관리자: 지역 사진 관리가 썸네일 표로 바뀌었습니다. 사진 없는 지역만 걸러 보고, 사진을 끌어다 놓거나, 지역 이름과 같은 파일 이름의 사진을 여러 장 한꺼번에 올릴 수 있습니다. 지역별 발견 보상도 여기서 정합니다.",
+ "관리자: 임무·사건 일정표가 생겼습니다. 날짜별 사건·임무와 시간대별 비상 상황을 한 표로 보고, 빈 날·과다한 날·대형 사건과 비상이 겹치는 날을 확인합니다.",
+ "관리자: 요원 편집에서 ‘지도에서 나타나는 곳’(지역과 시간대)과 비상 임무·후폭풍 문구를 정할 수 있습니다."]});
+ST.rgf="all";ST.plSay=null;ST.plNew=null;ST.sp=0;
+
+/* ---------- 방문 기록 ---------- */
+const rgRw=id=>{const m=X().rgrw||{};if(m[id]!=null&&m[id]!=="")return +m[id];const r=D.mpr.find(x=>x.id===id);return r&&r.pr?5:10};
+const isVis=id=>!!((P.vis||{})[id]);
+function plVisit(id){
+ if(isA())return;
+ P.vis=P.vis||{};
+ const first=!P.vis[id];P.vis[id]=P.day;
+ if(first){
+  const r=D.mpr.find(x=>x.id===id),n=rgRw(id);
+  if(n>0){try{cash(n,"탐험 보상: "+(r?r.n:""))}catch(e){P.fen+=n}}
+  try{rgAdd(bigOf(id),1)}catch(e){}
+  try{ev("🧭 새 장소 발견: "+(r?r.n:id))}catch(e){}
+  ST.plNew={id:id,fen:n}}}
+function plNewHTML(r){
+ if(!ST.plNew||ST.plNew.id!==r.id)return"";
+ const n=ST.plNew;ST.plNew=null;
+ return`<div class="card" style="border-left:4px solid #16a34a;background:#f0fdf4;color:#14532d"><b>🆕 새 장소 발견!</b> ${E(r.n)}${n.fen>0?` · +${n.fen} fen`:""} · 지역 평판 +1</div>`}
+const visMark=id=>isVis(id)?'<span class="vis112">✔</span>':"";
+function visProgHTML(){
+ if(isA())return"";
+ const all=D.mpr.filter(r=>{try{return mpOk(r)}catch(e){return true}}),v=all.filter(r=>isVis(r.id)).length;
+ return`<div class="card" style="padding:6px 10px"><span class="mu">🧭 탐험 기록 <b>${v}</b> / ${all.length}곳 방문 · ✔ 표시는 가 본 곳입니다</span></div>`}
+
+/* ---------- 장소 화면의 인물 ---------- */
+function peopleAt(r){
+ const sl=slot(),out=[];
+ avChars().forEach(c=>{
+  if(Array.isArray(c.tw)&&c.tw.length&&c.tw.indexOf(sl)<0)return;
+  const hit=(c.mr||[]).some(e=>{
+   if(!e||!e.r)return false;
+   const ok=!(Array.isArray(e.s)&&e.s.length)||e.s.indexOf(sl)>=0;if(!ok)return false;
+   return r.pr?e.r===r.id:(e.r===r.id||bigOf(e.r)===r.id)});
+  if(hit)out.push(c)});
+ return out}
+function peopleHTML(r){
+ const L=peopleAt(r);if(!L.length)return"";
+ const say=ST.plSay&&ST.plSay.rid===r.id?ST.plSay:null;
+ let h=`<div class="card"><b>👥 이곳에 있는 인물</b> <span class="mu">(${E(slot())})</span><div class="plppl">${L.map(c=>{const ph=c.cimg||c.img||spURL(spec(c),6);
+  return`<button class="plp ${say&&say.cid===c.id?"on":""}" onclick="X112.plTalk('${c.id}')"><span class="plpi" style="background-image:url('${E(cssUrl(ph))}')"></span><b>${E(c.n)}</b><span class="mu">${E(c.rk||"")}</span></button>`}).join("")}</div>`;
+ if(say){const c=D.chars.find(x=>x.id===say.cid);if(c)h+=`<div class="plsay"><b>${E(c.n)}</b><p>${E(say.t)}</p></div>`}
+ return h+"</div>"}
+function mrHTML(c){
+ const A=c.mr||[],regs=D.mpr.slice().sort((a,b)=>(a.pr?1:0)-(b.pr?1:0));
+ const opt=v=>regs.map(r=>`<option value="${r.id}" ${v===r.id?"selected":""}>${E((r.pr?rgName(r.pr)+" › ":"")+r.n)}</option>`).join("");
+ return`<div class="mu" style="margin-top:8px">🗺 지도에서 나타나는 곳 (시간대를 모두 해제하면 하루 종일)</div>${A.map((e,i)=>`<div class="x112row" style="border-top:1px dashed var(--bd);padding-top:4px"><select style="width:auto;max-width:46%" onchange="X112.mrSet('${c.id}',${i},'r',this.value)">${opt(e.r)}</select>${["오전","점심","오후","야근"].map(s=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.s||[]).indexOf(s)>=0?"checked":""} onchange="X112.mrTog('${c.id}',${i},'${s}',this.checked)"> ${s}</label>`).join("")}<button onclick="X112.mrDel('${c.id}',${i})">✕</button></div>`).join("")}<button onclick="X112.mrAdd('${c.id}')">＋ 나타나는 곳 추가</button>`}
+
+/* ---------- 비상 임무 · 후폭풍 ---------- */
+const EMGAF={
+ good:{msg:"비상 대응이 깔끔했다는 평가가 청사에 돌았다.",fen:5,ft:-5,rgid:"",rgp:0},
+ rough:{msg:"임시 조치로 넘어간 부분에서 문제가 다시 불거졌다.",fen:-5,ft:5,rgid:"",rgp:0},
+ ignored:{msg:"비상 상황이 방치되어 후속 피해가 보고되었다.",fen:-10,ft:10,rgid:"",rgp:0},
+ ended:{msg:"",fen:0,ft:0,rgid:"",rgp:0}};
+const AFN={good:"정식 복구",rough:"임시 조치",ignored:"방치",ended:"저절로 종료"};
+{const _sd=EMGSEED;
+ _sd[0].task={on:1,t:"지하 배전함 점검",d:"지하 배전함에서 전력이 불안정합니다. 직접 점검하면 비상을 해제할 수 있습니다.",a:{t:"원인을 찾아 정식 복구한다",u:2,fen:10},b:{t:"임시 조치로 서둘러 복구한다",u:1,fen:5}};
+ _sd[1].task={on:1,t:"대피 인원 점호",d:"로비에 모인 직원들의 인원을 확인해야 훈련을 끝낼 수 있습니다.",a:{t:"구역별로 빠짐없이 점호한다",u:1,fen:5},b:{t:"대충 확인하고 서둘러 마친다",u:.5,fen:0}}}
+{const _el=emgList;emgList=function(){const L=_el();L.forEach(e=>{if(e.task===undefined){const sd=EMGSEED.find(z=>z.id===e.id);if(sd&&sd.task)e.task=JSON.parse(JSON.stringify(sd.task))}});return L}}
+function emgRec(e){return(P.emr||{})[P.day+"|"+e.id]}
+function taskHTML(e){
+ const t=e.task;if(!t||!+t.on||!t.t)return"";
+ if(typeof P==="object"&&P&&P.phase!=="work"&&!isA())return"";
+ return`<div class="emgtask"><b>🛠 비상 임무: ${E(t.t)}</b>${t.d?`<div style="font-size:13px">${E(t.d)}</div>`:""}<div class="x112row">${["a","b"].map(k=>t[k]&&t[k].t?`<button class="${k==="a"?"pri":""}" onclick="X112.emgDo('${e.id}','${k}')">${E(t[k].t)} <span class="mu">⏱ ${+t[k].u||0}칸${+t[k].fen?" · +"+t[k].fen+"fen":""}</span></button>`:"").join("")}</div></div>`}
+function emgTaskCards(){
+ const a=emgNow().filter(e=>e.task&&+e.task.on&&e.task.t);if(!a.length||(P.phase!=="work"&&!isA()))return"";
+ return a.map(e=>`<div class="card" style="border-left:4px solid #dc2626"><b>${E(e.ic||"🚨")} ${E(e.n)}</b> <span class="mu">비상 상황 진행 중</span>${taskHTML(e)}</div>`).join("")}
+function emgAfterHTML(){
+ const L=((P.ea||[]).filter(x=>x.show===P.day));if(!L.length)return"";
+ return L.map(x=>`<div class="card" style="border-left:4px solid #7c3aed"><b>📰 어제의 비상 후속 — ${E(x.t)}</b> <span class="bdg112">${E(AFN[x.st]||"")}</span><p style="margin:4px 0 0">${E(x.msg)}</p></div>`).join("")}
+function emgBannerHTML(){
+ const a=emgNow();
+ let h=a.length?a.map(e=>`<div class="emg112">${E(e.ic||"🚨")} <b>비상 상황: ${E(e.n)}</b>${e.msg?`<div style="font-size:13px">${E(e.msg)}</div>`:""}${taskHTML(e)}</div>`).join(""):"";
+ try{h+=emgAfterHTML()}catch(e){}
+ return h}
+function emgRoll(){
+ if(typeof P!=="object"||!P||isA()||!P.emr)return;
+ Object.keys(P.emr).forEach(k=>{
+  const r=P.emr[k];if(r.p||r.day>=P.day)return;r.p=1;
+  const e=emgList().find(z=>z.id===r.id);if(!e)return;
+  let st=r.st;if(st==="active")st=(e.task&&+e.task.on)?"ignored":"ended";
+  const af=Object.assign({},EMGAF[st],((e.af||{})[st])||{});
+  if(+af.fen){if(+af.fen>0){try{cash(+af.fen,"비상 후속")}catch(x){P.fen+=+af.fen}}else P.fen=Math.max(0,P.fen+(+af.fen))}
+  if(+af.ft)P.ft=Math.max(0,Math.min(100,(P.ft||0)+(+af.ft)));
+  if(af.rgid&&+af.rgp){try{rgAdd(af.rgid,+af.rgp)}catch(x){}}
+  if(af.msg){(P.ea=P.ea||[]).push({show:P.day,t:e.n,msg:af.msg,st:st});toast("📰 비상 후속: "+af.msg)}})}
+function emgAfEdit(e){
+ const regs=D.mpr.filter(r=>!r.pr);
+ return`<details style="margin-top:6px"><summary><b>📰 후폭풍 (비상이 끝난 다음 날)</b></summary>${["good","rough","ignored","ended"].map(st=>{const a=Object.assign({},EMGAF[st],(e.af||{})[st]||{});
+  return`<div style="border-top:1px dashed var(--bd);padding:4px 0"><b>${AFN[st]}</b><input value="${E(a.msg)}" placeholder="다음 날 후속 소식 문구" onchange="X112.afSet('${e.id}','${st}','msg',this.value)"><div class="x112row"><span class="mu">보수(fen)</span><input type="number" style="width:60px" value="${+a.fen||0}" onchange="X112.afSet('${e.id}','${st}','fen',this.value)"><span class="mu">피로</span><input type="number" style="width:60px" value="${+a.ft||0}" onchange="X112.afSet('${e.id}','${st}','ft',this.value)"><span class="mu">지역 평판</span><select style="width:auto" onchange="X112.afSet('${e.id}','${st}','rgid',this.value)"><option value="">(없음)</option>${regs.map(r=>`<option value="${r.id}" ${a.rgid===r.id?"selected":""}>${E(r.n)}</option>`).join("")}</select><input type="number" style="width:56px" value="${+a.rgp||0}" onchange="X112.afSet('${e.id}','${st}','rgp',this.value)"></div></div>`}).join("")}</details>`}
+function emgTaskEdit(e){
+ const t=e.task||{};
+ return`<details style="margin-top:6px" ${t.on?"open":""}><summary><b>🛠 비상 임무 (해결하면 비상 해제)</b></summary><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${+t.on?"checked":""} onchange="X112.tkSet('${e.id}','on',this.checked?1:0)"> 비상 임무 사용</label>
+ <input value="${E(t.t||"")}" placeholder="임무 이름" onchange="X112.tkSet('${e.id}','t',this.value)"><textarea rows="2" placeholder="임무 설명" onchange="X112.tkSet('${e.id}','d',this.value)">${E(t.d||"")}</textarea>
+ ${["a","b"].map(k=>{const o=t[k]||{};return`<div class="x112row"><b>${k==="a"?"A 정식":"B 임시"}</b><input style="flex:1;min-width:120px" value="${E(o.t||"")}" placeholder="선택지 문구" onchange="X112.tkOpt('${e.id}','${k}','t',this.value)"><span class="mu">⏱</span><input type="number" step="0.5" min="0" style="width:56px" value="${+o.u||0}" onchange="X112.tkOpt('${e.id}','${k}','u',this.value)"><span class="mu">fen</span><input type="number" style="width:56px" value="${+o.fen||0}" onchange="X112.tkOpt('${e.id}','${k}','fen',this.value)"></div>`}).join("")}</details>`}
+function emgAdmHTML(){
+ const L=emgList(),SLN=["오전","점심","오후","야근"],fl=X().floors;
+ return`<div class="card"><h3>🚨 청사 비상 상황</h3><div class="mu">조건이 맞는 날·시간대에 안내방송과 함께 발동합니다. 사용을 켠 것만 실제로 발동하며, ‘지금 발동’으로 이 화면에서 미리 확인할 수 있습니다. 비상 임무를 해결하면 비상이 해제되고, 방치하면 다음 날 후폭풍이 생깁니다.</div>
+ ${ST.emgTest?`<div class="card"><b>미리보기 중: ${E((L.find(z=>z.id===ST.emgTest)||{}).n||"")}</b> <button onclick="X112.emgTest('')">미리보기 끄기</button></div>`:""}
+ ${L.map(e=>`<div class="card" style="margin:8px 0"><div class="x112row"><input style="width:50px" value="${E(e.ic||"")}" onchange="X112.emgSet('${e.id}','ic',this.value)"><input style="flex:1;min-width:110px" value="${E(e.n)}" onchange="X112.emgSet('${e.id}','n',this.value)"><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${+e.on?"checked":""} onchange="X112.emgSet('${e.id}','on',this.checked?1:0)"> 사용</label><button onclick="X112.emgTest('${e.id}')">▶ 지금 발동</button><button onclick="X112.emgDel('${e.id}')">삭제</button></div>
+ <textarea rows="2" placeholder="안내방송 문구" onchange="X112.emgSet('${e.id}','msg',this.value)">${E(e.msg||"")}</textarea>
+ <div class="x112row"><span class="mu">발생일 DAY(0=매일)</span><input type="number" min="0" style="width:64px" value="${+e.day||0}" onchange="X112.emgSet('${e.id}','day',this.value)"><span class="mu">확률 %</span><input type="number" min="0" max="100" style="width:64px" value="${e.chance==null?100:e.chance}" onchange="X112.emgSet('${e.id}','chance',this.value)"><span class="mu">추가 소요 칸</span><input type="number" step="0.5" min="0" style="width:64px" value="${+e.extra||0}" onchange="X112.emgSet('${e.id}','extra',this.value)"></div>
+ <div class="x112row"><span class="mu">발생 시간대(모두 해제=하루 종일)</span>${SLN.map(s=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.slots||[]).indexOf(s)>=0?"checked":""} onchange="X112.emgTog('${e.id}','slots','${s}',this.checked)"> ${s}</label>`).join("")}</div>
+ <div class="x112row"><span class="mu">출입 통제 층</span>${fl.map(f=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.floors||[]).indexOf(f.id)>=0?"checked":""} onchange="X112.emgTog('${e.id}','floors','${f.id}',this.checked)"> ${E(f.lb)}</label>`).join("")}</div>
+ <div class="x112row"><span class="mu">이용 중단 시설</span>${EMGOBJ.map(o=>`<label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${(e.objs||[]).indexOf(o[0])>=0?"checked":""} onchange="X112.emgTog('${e.id}','objs','${o[0]}',this.checked)"> ${o[1]}</label>`).join("")}</div>
+ <div class="x112row"><label style="white-space:nowrap"><input type="checkbox" style="width:auto" ${e.evac?"checked":""} onchange="X112.emgSet('${e.id}','evac',this.checked?1:0)"> 요원 1층 로비로 대피</label><span class="mu">화면 효과</span><select style="width:auto" onchange="X112.emgSet('${e.id}','tint',this.value)">${[["none","없음"],["dark","어둡게(정전)"],["red","붉은 경보"],["blue","푸른 경보"]].map(o=>`<option value="${o[0]}" ${(e.tint||"none")===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>
+ <input placeholder="추가 조건 (예: 호감:한길>=3; 시간:오후) — 비우면 없음" value="${E(e.cond||"")}" onchange="X112.emgSet('${e.id}','cond',this.value)">${emgTaskEdit(e)}${emgAfEdit(e)}</div>`).join("")}
+ <button class="pri" onclick="X112.emgAdd()">＋ 비상 상황 추가</button> <button onclick="X112.emgReset()">↺ 예시로 되돌리기</button></div>`}
+{const _st=B.story;B.story=function(){const h=_st.apply(this,arguments);if(typeof h!=="string"||isA())return h;let t="";try{t=emgTaskCards()}catch(e){}return t+h}}
+
+/* ---------- 지역 사진 일괄 관리 ---------- */
+function rgImgAdmHTML(){
+ const f=ST.rgf,regs=D.mpr.slice().sort((a,b)=>(a.pr?1:0)-(b.pr?1:0)||0);
+ const has=regs.filter(r=>rgImg(r.id)).length;
+ const list=regs.filter(r=>f==="all"||(f==="empty"?!rgImg(r.id):!!rgImg(r.id)));
+ const tiles=list.map(r=>{const im=rgImg(r.id),inh=!im&&r.pr&&rgImg(r.pr);
+  return`<div class="rgt"><div class="rgth ${im?"":"none"}" ${im?`style="background-image:url('${E(cssUrl(im))}')"`:""} ondragover="event.preventDefault();this.classList.add('dz')" ondragleave="this.classList.remove('dz')" ondrop="X112.rgDrop(event,'${r.id}')" onclick="this.nextElementSibling.click()">${im?"":`<span>${inh?"큰 지역 사진 사용":"사진 없음"}<br><small>끌어다 놓기 · 눌러서 올리기</small></span>`}</div><input type="file" accept="image/*" style="display:none" onchange="X112.rgImgUp('${r.id}',this)">
+  <div><b>${r.pr?"└ ":""}${E(r.ic||"")} ${E(r.n)}</b>${r.pr?`<span class="mu"> ${E(rgName(r.pr))}</span>`:""}</div>
+  <div class="x112row" style="margin:2px 0"><input placeholder="경로" style="flex:1;min-width:0" value="${im&&!/^data:/.test(im)?E(im):""}" onchange="X112.rgImgUrl('${r.id}',this.value)">${im?`<button onclick="X112.rgImgUrl('${r.id}','')">✕</button>`:""}</div>
+  <div class="x112row" style="margin:2px 0"><span class="mu">발견 보상 fen</span><input type="number" min="0" style="width:56px" value="${rgRw(r.id)}" onchange="X112.rgRw('${r.id}',this.value)"></div></div>`}).join("");
+ return`<div class="card"><h3>🖼 지역 사진</h3><div class="mu">‘이곳으로 가기’로 열리는 장소 화면의 사진입니다. 사진을 칸 위에 끌어다 놓거나 눌러서 올리세요. 작은 지역에 사진이 없으면 큰 지역 사진을 씁니다. 사진 ${has}/${regs.length}곳 설정됨.</div>
+ <div class="x112row">${[["all","전체"],["empty","사진 없는 곳"],["has","사진 있는 곳"]].map(o=>`<button class="${f===o[0]?"pri":""}" onclick="X112.rgFilter('${o[0]}')">${o[1]}</button>`).join("")}</div>
+ <div class="x112row"><span class="mu">여러 장 한꺼번에: 파일 이름을 지역 이름과 똑같이 (예: 대명시.jpg)</span><input type="file" accept="image/*" multiple style="width:auto" onchange="X112.rgBulk(this)"></div>
+ <div class="rggrid">${tiles||'<div class="mu">해당하는 지역이 없습니다.</div>'}</div></div>`}
+
+/* ---------- 임무·사건 일정표 ---------- */
+function schView(){
+ if(!isA())return nav()+'<div class="card">관리자만 볼 수 있습니다.</div>';
+ const SRC=[["cases","📁","사건"],["rz","🔎","추리"],["op","🚒","작전"],["au","🕵","감찰"],["ms","📌","소형 임무"],["mh","🩺","의료 치료"],["rv","🏥","의료 대형"]];
+ const items=[];SRC.forEach(s=>(D[s[0]]||[]).forEach(g=>items.push({s:s,g:g,day:+g.day||0})));
+ const E_=emgList(),endDay=Math.max(+D.endDay||21,...items.map(i=>i.day),1),PG=10,pages=Math.ceil(endDay/PG);
+ ST.sp=Math.max(0,Math.min(pages-1,ST.sp||0));
+ const from=ST.sp*PG+1,to=Math.min(endDay,from+PG-1),SLN=["오전","점심","오후","야근"];
+ const chip=i=>`<span class="sch112 t_${i.s[0]}" title="${E(i.s[2])} · ⏱ ${costOf(i.s[0],i.g)}칸">${i.s[1]} ${E(i.g.t||"")}</span>`;
+ const emgCell=(d,slt)=>E_.filter(e=>(!e.day||+e.day===d)&&(!(e.slots||[]).length||e.slots.indexOf(slt)>=0)).map(e=>`<span class="sch112 emc ${+e.on?"":"off"}" title="${+e.on?"사용 중":"꺼짐"}">${E(e.ic||"🚨")} ${E(e.n)}${e.chance!=null&&+e.chance<100?" "+e.chance+"%":""}</span>`).join("");
+ let rows="";
+ const row=(label,its,d)=>{
+  const big=its.some(i=>i.s[0]==="cases"&&i.g.k==="big"),emDay=E_.some(e=>+e.on&&(+e.day===d));
+  const tags=[];if(d>0&&!its.length)tags.push('<span class="sch112 warn">빈 날</span>');if(its.length>(+D.quota||2)+1)tags.push('<span class="sch112 warn">과다</span>');if(big&&emDay)tags.push('<span class="sch112 warn">대형+비상</span>');
+  return`<tr><td class="schd"><b>${label}</b>${tags.length?"<br>"+tags.join(""):""}</td><td>${its.map(chip).join("")||'<span class="mu">—</span>'}</td>${SLN.map(s=>`<td>${d>0?emgCell(d,s):""}</td>`).join("")}</tr>`};
+ rows+=row("상시",items.filter(i=>!i.day),0);
+ for(let d=from;d<=to;d++)rows+=row("DAY "+d,items.filter(i=>i.day===d),d);
+ return nav()+`<h3>📅 임무·사건 일정표</h3><div class="mu">날짜별 사건·임무와 시간대별 비상 상황입니다. 비상 칸의 흐린 칩은 ‘사용’이 꺼진 것이고, %는 발생 확률입니다. 하루 업무량은 ${+D.quota||2}건입니다.</div>
+ <div class="x112row"><button ${ST.sp<=0?"disabled":""} onclick="X112.schPg(-1)">◀ 이전</button><b>DAY ${from} ~ ${to}</b> <span class="mu">/ ${endDay}</span><button ${ST.sp>=pages-1?"disabled":""} onclick="X112.schPg(1)">다음 ▶</button></div>
+ <div class="schwrap"><table class="schtb"><thead><tr><th>날짜</th><th>사건·임무</th>${SLN.map(s=>`<th>${s}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="mu">칩 위에 마우스를 올리면 종류와 소요 칸이 보입니다. 수정은 사건 파일·통합 편집에서 하세요.</div>`}
+B.x117sch=schView;
+
+/* ---------- 지도 병합 보강 ---------- */
+{const _mm=mpMerge;mpMerge=function(h){
+ if(typeof h!=="string")return h;
+ const L=incList(),C=incCounts(L);
+ h=h.replace(/(onclick="mpQ=null;mpOpen\('([^']+)'\)">)/g,(m,a,id)=>a+(C.big[id]?`<span class="rb112">${C.big[id]}</span>`:"")+visMark(id));
+ h=h.replace(/(onclick="mpOpenS\('([^']+)'\)">)/g,(m,a,id)=>a+(C.sm[id]?`<span class="rb112">${C.sm[id]}</span>`:"")+visMark(id));
+ return h+visProgHTML()+incPanel(L)}}
+
+Object.assign(W.X112,{
+ plTalk(cid){
+  const c=D.chars.find(x=>x.id===cid),r=D.mpr.find(x=>x.id===ST.pl);if(!c||!r)return;
+  ST.plSay={rid:r.id,cid:cid,t:lineOf(c)};
+  if(!isA()){P.pm=P.pm||{};const k=P.day+"|"+cid+"|"+r.id;if(!P.pm[k]){P.pm[k]=1;try{ev("🗺 "+c.n+"와(과) 우연한 만남 ("+r.n+")")}catch(e){}}}
+  ren()},
+ mrAdd(id){const c=D.chars.find(x=>x.id===id);if(!c)return;(c.mr=c.mr||[]).push({r:(D.mpr[0]||{}).id||"",s:[]});save();ren()},
+ mrDel(id,i){const c=D.chars.find(x=>x.id===id);if(!c||!c.mr)return;c.mr.splice(i,1);if(!c.mr.length)delete c.mr;save();ren()},
+ mrSet(id,i,k,v){const c=D.chars.find(x=>x.id===id);if(c&&c.mr&&c.mr[i]){c.mr[i][k]=v;save()}},
+ mrTog(id,i,s,on){const c=D.chars.find(x=>x.id===id);if(!c||!c.mr||!c.mr[i])return;const a=(c.mr[i].s=c.mr[i].s||[]);const j=a.indexOf(s);if(on&&j<0)a.push(s);if(!on&&j>=0)a.splice(j,1);save()},
+ rgRw(id,v){const x=X();x.rgrw=x.rgrw||{};v=Math.max(0,Math.round(+v||0));x.rgrw[id]=v;save()},
+ rgFilter(f){ST.rgf=f;ren()},
+ rgDrop(e,id){e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f||!/^image\//.test(f.type)){toast("이미지 파일을 놓아 주세요.");return}resizeImg(f,1200,800,false,u=>{const x=X();x.rgimg=x.rgimg||{};x.rgimg[id]=u;save();ren()})},
+ rgBulk(inp){
+  const fs=[].slice.call(inp.files||[]);if(!fs.length)return;
+  const x=X();x.rgimg=x.rgimg||{};let ok=0,miss=[],left=fs.length;
+  const done=()=>{if(--left>0)return;save();toast(ok+"장을 지역에 연결했습니다."+(miss.length?" (이름이 맞지 않은 파일: "+miss.slice(0,4).join(", ")+(miss.length>4?" 외":"")+")":""));ren()};
+  fs.forEach(f=>{const nm=f.name.replace(/\.[^.]+$/,"").trim(),r=D.mpr.find(z=>z.n===nm);
+   if(!r){miss.push(f.name);done();return}
+   resizeImg(f,1200,800,false,u=>{x.rgimg[r.id]=u;ok++;done()})})},
+ schPg(d){ST.sp=(ST.sp||0)+d;ren()},
+ tkSet(id,k,v){const e=emgList().find(z=>z.id===id);if(!e)return;e.task=e.task||{on:0,t:"",d:"",a:{t:"",u:1,fen:0},b:{t:"",u:.5,fen:0}};e.task[k]=v;save();if(k==="on")ren()},
+ tkOpt(id,o,k,v){const e=emgList().find(z=>z.id===id);if(!e)return;e.task=e.task||{on:0,t:"",d:"",a:{t:"",u:1,fen:0},b:{t:"",u:.5,fen:0}};e.task[o]=e.task[o]||{};e.task[o][k]=(k==="t")?v:(+v||0);save()},
+ afSet(id,st,k,v){const e=emgList().find(z=>z.id===id);if(!e)return;e.af=e.af||{};e.af[st]=e.af[st]||{};e.af[st][k]=(k==="msg"||k==="rgid")?v:(+v||0);save()},
+ emgDo(id,k){
+  const e=emgList().find(z=>z.id===id);if(!e||!e.task||!e.task[k])return;
+  const o=e.task[k];
+  if(isA()){toast("관리자 미리보기에서는 실행되지 않습니다. 유저 화면에서 확인하세요.");return}
+  if(P.phase!=="work")return;
+  const good=k==="a";
+  P.emr=P.emr||{};const key=P.day+"|"+e.id;P.emr[key]=Object.assign(P.emr[key]||{id:e.id,day:P.day},{st:good?"good":"rough"});
+  spend(+o.u||0,"비상 임무: "+(e.task.t||e.n));
+  if(+o.fen>0){try{cash(+o.fen,"임무 보수: 비상 임무")}catch(x){P.fen+=+o.fen}}
+  try{ev("🚨 비상 임무 완료: "+(e.task.t||e.n)+" ("+(good?"정식 복구":"임시 조치")+")")}catch(x){}
+  toast((good?"✅ ":"⚠ ")+(e.task.t||e.n)+" — "+(good?"정식 복구로 비상이 해제되었습니다.":"임시 조치로 비상이 해제되었습니다. 후폭풍이 있을 수 있습니다."));
+  try{sv()}catch(x){}
+  MW.sig=null;ren()}
 });
 
 /* 스타일 */
@@ -10638,6 +10824,12 @@ button[onclick^="mpQ=null"] .rb112{position:absolute;top:-9px;right:-9px;margin:
 .plcap{position:absolute;left:14px;bottom:12px;z-index:2;color:#fff}.plcap h2{margin:2px 0 0;font-size:26px;color:#fff}
 .emg112{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:8px;padding:6px 10px;margin:4px 0;animation:emgp 1.4s infinite}@keyframes emgp{0%,100%{background:#fee2e2}50%{background:#fecaca}}
 .elb.lock{opacity:.55}
+.vis112{color:#16a34a;font-weight:700;margin-left:3px}
+.plppl{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.plp{display:flex;flex-direction:column;align-items:center;width:86px;padding:6px;gap:2px}.plp.on{outline:2px solid #2563eb}.plpi{width:56px;height:56px;border-radius:50%;background:#dfe6ee center/cover;image-rendering:pixelated;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8}
+.plsay{background:#fffbea;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;margin-top:8px;color:#3a2f1f}.plsay p{margin:4px 0 0}
+.emgtask{background:#fff;border:1px dashed #dc2626;border-radius:8px;padding:6px 8px;margin-top:6px;color:#222}
+.rggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}.rgt{border:1px solid var(--bd);border-radius:10px;padding:6px}.rgth{height:84px;border-radius:8px;background:#e2e8f0 center/cover;display:flex;align-items:center;justify-content:center;text-align:center;color:#64748b;font-size:12px;cursor:pointer;border:2px dashed transparent}.rgth.none{border-color:#cbd5e1}.rgth.dz{border-color:#2563eb;background-color:#dbeafe}
+.schwrap{overflow-x:auto}.schtb{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}.schtb th,.schtb td{border:1px solid var(--bd);padding:4px 6px;vertical-align:top}.schd{white-space:nowrap}.sch112{display:inline-block;background:#e0e7ff;color:#1e3a8a;border-radius:8px;padding:0 6px;margin:1px;font-size:12px}.sch112.emc{background:#fee2e2;color:#7f1d1d}.sch112.emc.off{opacity:.4}.sch112.warn{background:#fef3c7;color:#92400e}
 .dp112{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}.dp112 span{display:inline-flex;flex-direction:column;gap:6px}.dp112 button{min-width:48px;min-height:44px;touch-action:none;user-select:none}
 .vlog summary{font-size:18px;padding:6px 2px;cursor:pointer;list-style:none}.vlog summary::-webkit-details-marker{display:none}.vlog summary::before{content:"▸ "}.vlog[open] summary::before{content:"▾ "}.vlog .vl p{margin:6px 0;line-height:1.6}
 .new112{background:#e53935;color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;vertical-align:middle}.dot112{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e53935;margin-left:3px;vertical-align:top}
